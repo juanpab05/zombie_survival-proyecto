@@ -13,6 +13,11 @@ namespace StarterAssets
         bool IsPickingUp { get; }
     }
 
+    public interface IAttackState
+    {
+        bool _isAttacking { get; }
+    }
+
     [RequireComponent(typeof(CharacterController))]
 #if ENABLE_INPUT_SYSTEM
     [RequireComponent(typeof(PlayerInput))]
@@ -96,11 +101,14 @@ namespace StarterAssets
         private float _animationBlend;
         private bool _isSprinting;
         private bool _isCrouching;
+        private bool _isAttacking;
+        private IAttackState _attackState;
 
 
         private bool _isDead;
         
         public bool IsCrouching => _isCrouching;
+        public bool IsAttacking => _isAttacking;
         
         private float _targetRotation = 0.0f;
         private float _rotationVelocity;
@@ -165,6 +173,7 @@ namespace StarterAssets
             _controller = GetComponent<CharacterController>();
             _input = GetComponent<StarterAssetsInputs>();
             _pickupState = GetComponent<IPickupState>();
+            _attackState = GetComponent<IAttackState>();
 #if ENABLE_INPUT_SYSTEM
             _playerInput = GetComponent<PlayerInput>();
 #else
@@ -181,6 +190,7 @@ namespace StarterAssets
         private void Update()
         {
             _hasAnimator = TryGetComponent(out _animator);
+            _isAttacking = _attackState != null && _attackState._isAttacking;
 
             stamina = _animator.GetFloat("Stamina");
             isTired = stamina<=10;
@@ -202,6 +212,11 @@ namespace StarterAssets
             {
                 _input.JumpInput(false);
                 _input.SprintInput(false);
+            }
+
+            if (_isAttacking)
+            {
+                _input.MoveInput(Vector2.zero);
             }
 
             Crouch();
@@ -298,10 +313,11 @@ namespace StarterAssets
         {
             
             bool isPickingUp = _pickupState != null && _pickupState.IsPickingUp;
+            
 
             // set target speed based on move speed, sprint speed and if sprint is pressed
             //float targetSpeed = _input.sprint ? SprintSpeed : MoveSpeed;
-            float targetSpeed = _isDead || isPickingUp ? 0 : (_isCrouching ? CrouchSpeed : (_input.sprint ? SprintSpeed : MoveSpeed));
+            float targetSpeed = _isDead || isPickingUp || _isAttacking ? 0 : (_isCrouching ? CrouchSpeed : (_input.sprint ? SprintSpeed : MoveSpeed));
 
             // a simplistic acceleration and deceleration designed to be easy to remove, replace, or iterate upon
 

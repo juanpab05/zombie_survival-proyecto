@@ -1,7 +1,8 @@
 using System.Collections;
 using UnityEngine;
+using StarterAssets;
 
-public class MeleeAttack : MonoBehaviour
+public class MeleeAttack : MonoBehaviour, IAttackState
 {
     private Animator anim;
     private float stamina;

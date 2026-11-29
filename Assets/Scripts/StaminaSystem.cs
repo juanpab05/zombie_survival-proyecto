@@ -1,11 +1,14 @@
 using UnityEngine;
 using System.Collections;
 using System.Security.Cryptography.X509Certificates;
+using StarterAssets;
 
 public class StaminaSystem : MonoBehaviour
 {
     [SerializeField] private RectTransform staminaBar;
     [SerializeField] private float stamina = 100;
+    [SerializeField] private float staminaRegeneration = 10;
+    [SerializeField] private float staminaRegenerationCrouch = 20;
     [SerializeField] private float meleeAttackStamina = 10;
     [SerializeField] private float jumpStamina = 20;
     [SerializeField] private float sprintStamina = 5;
@@ -15,9 +18,11 @@ public class StaminaSystem : MonoBehaviour
     private bool isSprinting;
     private bool isAttacking;
     private bool isJumping;
+
+    private bool isCrouching;
     private Coroutine regenStaminaRoutine;
     private Coroutine checkStaminaRoutine;
-    private MeleeAttack meleeAttackComp;
+    private ThirdPersonController thirdPersonController;
 
     public float barWidth = 200f;
     public float barHeight = 50f;
@@ -27,21 +32,23 @@ public class StaminaSystem : MonoBehaviour
     void Start()
     {
         anim = GetComponent<Animator>();
-        meleeAttackComp = GetComponent<MeleeAttack>();
+        thirdPersonController = GetComponent<ThirdPersonController>();
     }
 
     // Update is called once per frame
     void Update()
     {
         //Debug.Log($"Stamina: {stamina}");
-        //isAttacking = anim.SetTrigger("Attack");
+        
         float totalDecreaseAmmount = 0;
+        isCrouching = anim.GetBool("Crouching");
         isSprinting = anim.GetBool("Sprint");
         if (isSprinting)
         {
             totalDecreaseAmmount += sprintStamina;
         }
-        isAttacking = meleeAttackComp._isAttacking;
+        isAttacking = thirdPersonController != null && thirdPersonController.IsAttacking;
+        //isAttacking = anim.GetBool("Attack");
         if (isAttacking)
         {
            totalDecreaseAmmount += meleeAttackStamina;
@@ -89,7 +96,10 @@ public class StaminaSystem : MonoBehaviour
         yield return new WaitForSeconds(coolDownDuration);
         if (currentStamina == stamina)
         {
+
             yield return RegenerateStamina();
+            
+            
         }
         regenStaminaRoutine = null;
     }
@@ -98,8 +108,20 @@ public class StaminaSystem : MonoBehaviour
     {
         while (stamina < 100 && currentStamina == stamina)
         {
-            stamina += 10;
+            if (isCrouching)
+            {
+              stamina += staminaRegenerationCrouch;  
+            }
+            else
+            {
+                stamina += staminaRegeneration;
+            }
+            
             yield return new WaitForSeconds(0.1f);
+        }
+        if(stamina > 100)
+        {
+            stamina = 100;
         }
     }
 
