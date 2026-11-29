@@ -1,9 +1,14 @@
 fileFormatVersion: 2
-guid: e3b59d411f2a1e649885e2ae26165f32
+guid: 942f9df488acad24d949a5f481318a04
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: gascan Base Color
+    second: {fileID: 2800000, guid: 08bbf9958bdea404c865923cdf7f86de, type: 3}
   materials:
     materialImportMode: 2
     materialName: 0

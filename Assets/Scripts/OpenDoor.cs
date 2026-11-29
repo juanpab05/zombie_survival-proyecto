@@ -10,6 +10,10 @@ public class OpenDoor : MonoBehaviour, IInteractable
     private Quaternion _closedRotation;
     private Quaternion _openRotation;
     private Coroutine _currentCoroutine;
+    [SerializeField] private AudioClip openSound;
+    [SerializeField] private AudioClip closeSound;
+
+    [SerializeField, Range(0f, 1f)] private float soundVolume = 1f;
     public string interactMessage = "Press E to interact with door";
     public string animInteractTrigger = "Attack";
 
@@ -34,6 +38,14 @@ public class OpenDoor : MonoBehaviour, IInteractable
     public void Interact(string tag)
     {
         if (_currentCoroutine != null) StopCoroutine(_currentCoroutine);
+            if (isOpen)
+            {
+                PlaySound(closeSound);
+            } 
+            else
+            {
+                PlaySound(openSound);
+            }
             _currentCoroutine = StartCoroutine(ToggleDoor());
     }
 
@@ -60,5 +72,15 @@ public class OpenDoor : MonoBehaviour, IInteractable
         }
 
         transform.rotation = targetRotation;
+        
+    }
+
+    private void PlaySound(AudioClip clip)
+    {
+        if (clip != null)
+        {
+            AudioSource.PlayClipAtPoint(clip, transform.position, soundVolume);
+        }
     }
 }
+

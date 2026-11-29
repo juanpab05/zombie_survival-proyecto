@@ -8,7 +8,7 @@ ModelImporter:
       type: UnityEngine:Texture2D
       assembly: UnityEngine.CoreModule
       name: bush1
-    second: {fileID: 2800000, guid: a6adc228b22fcb0479fb6aae2ce32556, type: 3}
+    second: {fileID: 2800000, guid: 08ed744f888255442a4a659f9090b73d, type: 3}
   materials:
     materialImportMode: 2
     materialName: 0
