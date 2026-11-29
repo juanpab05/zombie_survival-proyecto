@@ -29,6 +29,10 @@ namespace StarterAssets
         [Tooltip("Sprint speed of the character in m/s")]
         public float SprintSpeed = 5.335f;
 
+        public float stamina;
+
+        public bool isTired;
+
         [Tooltip("How fast the character turns to face movement direction")]
         [Range(0.0f, 0.3f)]
         public float RotationSmoothTime = 0.12f;
@@ -90,6 +94,7 @@ namespace StarterAssets
         // player
         private float _speed;
         private float _animationBlend;
+        private bool _isSprinting;
         private bool _isCrouching;
 
 
@@ -110,6 +115,7 @@ namespace StarterAssets
         private int _animIDSpeed;
         private int _animIDGrounded;
         private int _animIDJump;
+        private int _animIDSprint;
         private int _animIDFreeFall;
         private int _animIDMotionSpeed;
         private int _animIDCrouching;
@@ -176,6 +182,9 @@ namespace StarterAssets
         {
             _hasAnimator = TryGetComponent(out _animator);
 
+            stamina = _animator.GetFloat("Stamina");
+            isTired = stamina<=10;
+
             if (_isDead)
             {
                 _input.MoveInput(Vector2.zero);
@@ -189,7 +198,14 @@ namespace StarterAssets
                 return;
             }
 
+            if (isTired)
+            {
+                _input.JumpInput(false);
+                _input.SprintInput(false);
+            }
+
             Crouch();
+            SignalAnimatorSprint();
             JumpAndGravity();
             GroundedCheck();
             Move();
@@ -236,6 +252,7 @@ namespace StarterAssets
             _animIDSpeed = Animator.StringToHash("Speed");
             _animIDGrounded = Animator.StringToHash("Grounded");
             _animIDJump = Animator.StringToHash("Jump");
+            _animIDSprint = Animator.StringToHash("Sprint");
             _animIDFreeFall = Animator.StringToHash("FreeFall");
             _animIDMotionSpeed = Animator.StringToHash("MotionSpeed");
             _animIDCrouching = Animator.StringToHash("Crouching");
@@ -279,6 +296,7 @@ namespace StarterAssets
 
         private void Move()
         {
+            
             bool isPickingUp = _pickupState != null && _pickupState.IsPickingUp;
 
             // set target speed based on move speed, sprint speed and if sprint is pressed
@@ -354,6 +372,23 @@ namespace StarterAssets
             }
         }
 
+        private void SignalAnimatorSprint()
+        {
+            //Running
+            if (_input.sprint && !_isCrouching)
+            {
+                _isSprinting = true;
+            }
+            else
+            {
+                _isSprinting = false;
+            }
+            if (_hasAnimator)
+            {
+                _animator.SetBool(_animIDSprint, _isSprinting);
+            }
+        }
+
         private void Crouch()
         {
             if (Keyboard.current.leftCtrlKey.wasPressedThisFrame)
@@ -406,6 +441,8 @@ namespace StarterAssets
                         _animator.SetBool(_animIDJump, true);
                     }
                 }
+
+                
 
                 // jump timeout
                 if (_jumpTimeoutDelta >= 0.0f)

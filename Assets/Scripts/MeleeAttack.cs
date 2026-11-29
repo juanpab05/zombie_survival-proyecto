@@ -4,9 +4,13 @@ using UnityEngine;
 public class MeleeAttack : MonoBehaviour
 {
     private Animator anim;
+    private float stamina;
+    private bool isTired;
     private HealthSystem healthSystem;
     private Coroutine hitboxRoutine;
     private bool attackInProgress;
+
+    public bool _isAttacking => attackInProgress;
 
     private const float MeleeHitboxDuration = 1f;
 
@@ -20,15 +24,18 @@ public class MeleeAttack : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        stamina = anim.GetFloat("Stamina");
+        isTired = stamina<=10;
+
         if (healthSystem != null && healthSystem.IsDead)
         {
             return;
         }
 
-        if (Input.GetKeyDown(KeyCode.Mouse0) && !attackInProgress)
+        if (Input.GetKeyDown(KeyCode.Mouse0) && !attackInProgress && !isTired)
         {
-            attackInProgress = true;
             anim.SetTrigger("Attack");
+            attackInProgress = true;
             BroadcastMessage(
                 "SetMeleeHitboxEnabled",
                 true,
