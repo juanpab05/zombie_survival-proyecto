@@ -16,6 +16,7 @@ namespace StarterAssets
     public interface IAttackState
     {
         bool _isAttacking { get; }
+        bool _isKicking { get; }
     }
 
     [RequireComponent(typeof(CharacterController))]
@@ -190,7 +191,7 @@ namespace StarterAssets
         private void Update()
         {
             _hasAnimator = TryGetComponent(out _animator);
-            _isAttacking = _attackState != null && _attackState._isAttacking;
+            _isAttacking = (_attackState != null && _attackState._isAttacking) || _attackState._isKicking;
 
             stamina = _animator.GetFloat("Stamina");
             isTired = stamina<=10;
@@ -359,22 +360,21 @@ namespace StarterAssets
 
             // normalise input direction
             Vector3 inputDirection = new Vector3(_input.move.x, 0.0f, _input.move.y).normalized;
+            float cameraYaw = _mainCamera.transform.eulerAngles.y;
 
             // note: Vector2's != operator uses approximation so is not floating point error prone, and is cheaper than magnitude
-            // if there is a move input rotate player when the player is moving
+            // face the camera direction while moving, independent of the movement direction
             if (_input.move != Vector2.zero && !isPickingUp)
             {
-                _targetRotation = Mathf.Atan2(inputDirection.x, inputDirection.z) * Mathf.Rad2Deg +
-                                  _mainCamera.transform.eulerAngles.y;
+                _targetRotation = cameraYaw;
                 float rotation = Mathf.SmoothDampAngle(transform.eulerAngles.y, _targetRotation, ref _rotationVelocity,
                     RotationSmoothTime);
 
-                // rotate to face input direction relative to camera position
                 transform.rotation = Quaternion.Euler(0.0f, rotation, 0.0f);
             }
 
 
-            Vector3 targetDirection = Quaternion.Euler(0.0f, _targetRotation, 0.0f) * Vector3.forward;
+            Vector3 targetDirection = Quaternion.Euler(0.0f, cameraYaw, 0.0f) * inputDirection;
 
             // move the player
             _controller.Move(targetDirection.normalized * (_speed * Time.deltaTime) +

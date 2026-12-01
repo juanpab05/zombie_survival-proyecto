@@ -99,7 +99,7 @@ public class Interactor : MonoBehaviour, IPickupState
         yield return new WaitForSeconds(0.5f);
 
         interactObj.Interact(hitTag);
-        anim.SetInteger("Melee_w", 1);
+        //anim.SetInteger("Melee_w", 1);
         yield return new WaitForSeconds(0.7f);
         _isPickingUp = false;
     }

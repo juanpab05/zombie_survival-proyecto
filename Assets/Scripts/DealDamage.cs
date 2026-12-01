@@ -2,8 +2,9 @@ using UnityEngine;
 
 public class DealDamage : MonoBehaviour
 {
-    [SerializeField] private int damage = 10;
-
+    [SerializeField] private int damage;
+    [SerializeField] private string attackName;
+    [SerializeField] private bool isWeapon;
     private BoxCollider hitbox;
 
     private void Awake()
@@ -38,18 +39,37 @@ public class DealDamage : MonoBehaviour
 
         //Preguntar al zombie controller si el zombie esta alertado o no. Si no esta alertado 
         //el ataque sigiloso realiza 100 de daño y mata al zombi instantaneamente.
-        float damageToDeal = zombieController.IsAlerted ? damage : 100f;
+        float damageToDeal = zombieController.IsAlerted ? damage : (isWeapon? 100f : damage*2);
         zombie.TakeDamage(damageToDeal);
+        Debug.Log($"attackName: {attackName}");
+        if (attackName == "kick")
+        {
+            zombieController.SetStunned();
+        }
         Debug.Log($"Melee damage: {damageToDeal}");
         
-        SetMeleeHitboxEnabled(false);
+        SetMeleeHitboxEnabled(attackName, false);
         SendMessageUpwards(
             "EndMeleeAttack",
             SendMessageOptions.DontRequireReceiver);
     }
 
-    private void SetMeleeHitboxEnabled(bool enabled)
+    private void EnableMeleeHitbox(string _attackName)
     {
+        SetMeleeHitboxEnabled(_attackName, true);
+    }
+
+    private void DisableMeleeHitbox(string _attackName)
+    {
+        SetMeleeHitboxEnabled(_attackName, false);
+    }
+
+    private void SetMeleeHitboxEnabled(string _attackName, bool enabled)
+    {
+        if (_attackName != attackName)
+        {
+            return;
+        }
         if (hitbox == null)
         {
             hitbox = GetComponent<BoxCollider>();

@@ -15,7 +15,7 @@ public class OpenDoor : MonoBehaviour, IInteractable
 
     [SerializeField, Range(0f, 1f)] private float soundVolume = 1f;
     public string interactMessage = "Press E to interact with door";
-    public string animInteractTrigger = "Attack";
+    public string animInteractTrigger = "OpenDoor";
 
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created

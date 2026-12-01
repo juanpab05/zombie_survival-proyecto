@@ -10,6 +10,7 @@ public class StaminaSystem : MonoBehaviour
     [SerializeField] private float staminaRegeneration = 10;
     [SerializeField] private float staminaRegenerationCrouch = 20;
     [SerializeField] private float meleeAttackStamina = 10;
+    [SerializeField] private float kickStamina = 5;
     [SerializeField] private float jumpStamina = 20;
     [SerializeField] private float sprintStamina = 5;
     [SerializeField] private float coolDownDuration = 1.0f;
@@ -17,12 +18,14 @@ public class StaminaSystem : MonoBehaviour
     private float currentStamina;
     private bool isSprinting;
     private bool isAttacking;
+    private bool isKicking;
     private bool isJumping;
 
     private bool isCrouching;
     private Coroutine regenStaminaRoutine;
     private Coroutine checkStaminaRoutine;
     private ThirdPersonController thirdPersonController;
+    private MeleeAttack meleeAttack;
 
     public float barWidth = 200f;
     public float barHeight = 50f;
@@ -33,6 +36,7 @@ public class StaminaSystem : MonoBehaviour
     {
         anim = GetComponent<Animator>();
         thirdPersonController = GetComponent<ThirdPersonController>();
+        meleeAttack = GetComponent<MeleeAttack>();
     }
 
     // Update is called once per frame
@@ -43,27 +47,39 @@ public class StaminaSystem : MonoBehaviour
         float totalDecreaseAmmount = 0;
         isCrouching = anim.GetBool("Crouching");
         isSprinting = anim.GetBool("Sprint");
+        isJumping = anim.GetBool("Jump");
+        //isAttacking = thirdPersonController != null && thirdPersonController.IsAttacking;
+        if (meleeAttack)
+        {
+            isAttacking = meleeAttack._isAttacking;
+            isKicking = meleeAttack._isKicking;
+        }
+
         if (isSprinting)
         {
             totalDecreaseAmmount += sprintStamina;
         }
-        isAttacking = thirdPersonController != null && thirdPersonController.IsAttacking;
+        
         //isAttacking = anim.GetBool("Attack");
         if (isAttacking)
         {
            totalDecreaseAmmount += meleeAttackStamina;
         } 
-        isJumping = anim.GetBool("Jump");
+        
         if (isJumping)
         {
             totalDecreaseAmmount += jumpStamina;
+        }
+
+        if (isKicking)
+        {
+            totalDecreaseAmmount += kickStamina;
         }
         
         
         if (totalDecreaseAmmount>0 && checkStaminaRoutine == null)
         {
             checkStaminaRoutine = StartCoroutine(WaitCheckCoolDown(1.0f, totalDecreaseAmmount));
-            //stamina -= 10;
         }
         anim.SetFloat("Stamina", stamina);
         updateStaminaBar(stamina);
