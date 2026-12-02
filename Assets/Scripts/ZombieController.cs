@@ -45,6 +45,11 @@ public class ZombieController : MonoBehaviour
         anim = GetComponent<Animator>();
         zombieHitbox = GetComponent<CapsuleCollider>();
         zombieRigidbody = GetComponent<Rigidbody>();
+        if (zombieRigidbody != null)
+        {
+            zombieRigidbody.isKinematic = true;
+            zombieRigidbody.useGravity = false;
+        }
 
         if (PlayerManager.instance == null)
         {
@@ -211,8 +216,11 @@ public class ZombieController : MonoBehaviour
 
         if (zombieRigidbody != null)
         {
-            zombieRigidbody.linearVelocity = Vector3.zero;
-            zombieRigidbody.angularVelocity = Vector3.zero;
+            if (!zombieRigidbody.isKinematic)
+            {
+                zombieRigidbody.linearVelocity = Vector3.zero;
+                zombieRigidbody.angularVelocity = Vector3.zero;
+            }
             zombieRigidbody.isKinematic = true;
         }
 

@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: f07559b7e2a07ed468eb6b14977ad6c4
+guid: 8173f358fd498f04cacfad4163948fc1
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
@@ -32,13 +32,13 @@ ModelImporter:
     extraUserProperties: []
     clipAnimations:
     - serializedVersion: 16
-      name: jose_running
+      name: jose_crouch_right
       takeName: mixamo.com
       internalID: -203655887218126122
       firstFrame: 0
-      lastFrame: 16
+      lastFrame: 33
       wrapMode: 0
-      orientationOffsetY: -5
+      orientationOffsetY: 0
       level: 0
       cycleOffset: 0
       loop: 0

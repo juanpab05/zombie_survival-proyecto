@@ -325,9 +325,25 @@ namespace StarterAssets
             // note: Vector2's == operator uses approximation so is not floating point error prone, and is cheaper than magnitude
             // if there is no input, set the target speed to 0
             if (_input.move == Vector2.zero || isPickingUp) targetSpeed = 0.0f;
+            else if (_input.move.y < 0.0f) targetSpeed *= 0.75f;
 
             // a reference to the players current horizontal velocity
             float currentHorizontalSpeed = new Vector3(_controller.velocity.x, 0.0f, _controller.velocity.z).magnitude;
+
+            float currentSideSpeed = Vector3.Dot(
+                new Vector3(_controller.velocity.x, 0.0f, _controller.velocity.z), transform.right);
+            float currentForwardSpeed = Vector3.Dot(
+                new Vector3(_controller.velocity.x, 0.0f, _controller.velocity.z), transform.forward);
+            float blendSpeed = _isCrouching
+                ? CrouchSpeed
+                : (_input.sprint ? SprintSpeed : MoveSpeed);
+            if (_input.move.y < 0.0f) blendSpeed *= 0.75f;
+            float horizontalBlendInput = blendSpeed > _threshold
+                ? Mathf.Clamp(currentSideSpeed / blendSpeed, -1.0f, 1.0f)
+                : 0.0f;
+            float verticalBlendInput = blendSpeed > _threshold
+                ? Mathf.Clamp(currentForwardSpeed / blendSpeed, -1.0f, 1.0f)
+                : 0.0f;
 
             float speedOffset = 0.1f;
             float inputMagnitude = isPickingUp ? 0f : (_input.analogMovement ? _input.move.magnitude : 1f);
@@ -384,6 +400,9 @@ namespace StarterAssets
             if (_hasAnimator)
             {
                 _animator.SetFloat(_animIDSpeed, _animationBlend);
+                _animator.SetFloat("hzinput", horizontalBlendInput, 0.1f, Time.deltaTime);
+                _animator.SetFloat("vinput", verticalBlendInput, 0.1f, Time.deltaTime);
+
                 _animator.SetFloat(_animIDMotionSpeed, inputMagnitude);
             }
         }

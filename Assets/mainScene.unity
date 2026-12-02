@@ -2131,7 +2131,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!114 &196725027
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -27127,7 +27127,7 @@ MonoBehaviour:
   staminaRegeneration: 10
   staminaRegenerationCrouch: 20
   meleeAttackStamina: 10
-  kickStamina: 5
+  kickStamina: 12
   jumpStamina: 20
   sprintStamina: 5
   coolDownDuration: 2

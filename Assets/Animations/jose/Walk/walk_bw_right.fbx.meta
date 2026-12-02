@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: a2bac965b2f7647469576455edb440a4
+guid: 9e22088b77366d34ba9f06118461c44b
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
@@ -32,13 +32,13 @@ ModelImporter:
     extraUserProperties: []
     clipAnimations:
     - serializedVersion: 16
-      name: jose_walking
+      name: jose_walk_bw_right
       takeName: mixamo.com
       internalID: -203655887218126122
       firstFrame: 0
       lastFrame: 31
       wrapMode: 0
-      orientationOffsetY: 0
+      orientationOffsetY: 23
       level: 0
       cycleOffset: 0
       loop: 0
@@ -55,7 +55,21 @@ ModelImporter:
       mirror: 0
       bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000u
       curves: []
-      events: []
+      events:
+      - time: 0.2633853
+        functionName: OnFootstep
+        data: 
+        objectReferenceParameter: {instanceID: 0}
+        floatParameter: 0
+        intParameter: 0
+        messageOptions: 0
+      - time: 0.7695406
+        functionName: OnFootstep
+        data: 
+        objectReferenceParameter: {instanceID: 0}
+        floatParameter: 0
+        intParameter: 0
+        messageOptions: 0
       transformMask: []
       maskType: 3
       maskSource: {instanceID: 0}
