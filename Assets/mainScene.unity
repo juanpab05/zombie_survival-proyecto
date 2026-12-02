@@ -2365,49 +2365,49 @@ Transform:
   - {fileID: 2108810077}
   - {fileID: 1432436031}
   - {fileID: 972519381}
-  - {fileID: 717248741}
-  - {fileID: 1703796440}
-  - {fileID: 601458932}
   - {fileID: 1445004181}
-  - {fileID: 1403296587}
-  - {fileID: 1411721723}
-  - {fileID: 1128937746}
-  - {fileID: 1154965883}
-  - {fileID: 74329130}
-  - {fileID: 2022605991}
-  - {fileID: 621594025}
-  - {fileID: 1422075856}
-  - {fileID: 339089760}
-  - {fileID: 1718913045}
-  - {fileID: 743322166}
-  - {fileID: 692788906}
-  - {fileID: 188314016}
-  - {fileID: 1877168133}
-  - {fileID: 2096006296}
-  - {fileID: 1097375971}
   - {fileID: 230921899}
   - {fileID: 1197709015}
-  - {fileID: 1361625507}
-  - {fileID: 1684989722}
-  - {fileID: 2050769461}
-  - {fileID: 1931409793}
-  - {fileID: 1488041035}
-  - {fileID: 1852000179}
+  - {fileID: 1403296587}
+  - {fileID: 1694842225}
+  - {fileID: 698122660}
+  - {fileID: 332943121}
+  - {fileID: 1703796440}
+  - {fileID: 601458932}
   - {fileID: 1854246170}
+  - {fileID: 1852000179}
   - {fileID: 1073018169}
   - {fileID: 655734579}
   - {fileID: 1806298184}
+  - {fileID: 1411721723}
+  - {fileID: 2096006296}
+  - {fileID: 1128937746}
+  - {fileID: 1877168133}
+  - {fileID: 1154965883}
+  - {fileID: 74329130}
+  - {fileID: 1097375971}
+  - {fileID: 1361625507}
+  - {fileID: 1931409793}
+  - {fileID: 1488041035}
+  - {fileID: 2050769461}
   - {fileID: 1593625350}
-  - {fileID: 715138019}
   - {fileID: 461161249}
   - {fileID: 548196392}
-  - {fileID: 698122660}
-  - {fileID: 332943121}
   - {fileID: 1738393306}
-  - {fileID: 1694842225}
   - {fileID: 1057919531}
-  - {fileID: 244621839}
   - {fileID: 707463454}
+  - {fileID: 244621839}
+  - {fileID: 715138019}
+  - {fileID: 2022605991}
+  - {fileID: 1422075856}
+  - {fileID: 339089760}
+  - {fileID: 743322166}
+  - {fileID: 692788906}
+  - {fileID: 188314016}
+  - {fileID: 621594025}
+  - {fileID: 1718913045}
+  - {fileID: 1684989722}
+  - {fileID: 717248741}
   - {fileID: 1828679907}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -3844,9 +3844,9 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 339089759}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: -76.5, y: 8.550716, z: -11.499992}
-  m_LocalScale: {x: 9.001188, y: 17.420774, z: 6.5013843}
+  m_LocalScale: {x: 9.001189, y: 17.420774, z: 6.5013847}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 213084619}
@@ -8433,7 +8433,7 @@ GameObject:
   - component: {fileID: 717248743}
   - component: {fileID: 717248742}
   m_Layer: 0
-  m_Name: building_placeholder
+  m_Name: building_placeholder (42)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8923,9 +8923,9 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 743322165}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: -76.5, y: 8.550716, z: 3.5000076}
-  m_LocalScale: {x: 9.001188, y: 17.420774, z: 6.5013843}
+  m_LocalScale: {x: 9.001189, y: 17.420774, z: 6.5013847}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 213084619}
@@ -16534,9 +16534,9 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1422075855}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -76.5, y: 6.5507164, z: -18.874992}
-  m_LocalScale: {x: 9.001188, y: 13.421244, z: 7.75174}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -76.5, y: 6.5507174, z: -18.874992}
+  m_LocalScale: {x: 9.001189, y: 13.421243, z: 7.75174}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 213084619}
@@ -24962,9 +24962,9 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2022605990}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: -76.5, y: 7.6757164, z: -41.874992}
-  m_LocalScale: {x: 9.001188, y: 15.6717, z: 7.75174}
+  m_LocalScale: {x: 9.001189, y: 15.671699, z: 7.75174}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 213084619}
