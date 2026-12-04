@@ -4,16 +4,20 @@ public class PickUp : MonoBehaviour, IInteractable
 {
     [Header("Ítem para el inventario (Hotbar)")]
     public ItemData itemData;
-    public string interactMessage;
-    public string itemTag;
-
+    private string interactMessage;
+    public string itemName;
     public string animInteractionTrigger = "Pickup";
 
     public string getInteractText()
     {  
-        itemTag = gameObject.tag;
-        interactMessage = $"Press E to pickup {itemTag}";
+        //itemTag = gameObject.tag;
+        interactMessage = $"Press E to pickup {itemName}";
         return interactMessage;
+    }
+
+    public string getItemName()
+    {
+        return itemName;
     }
 
     public string getInteractAnimationTrigger()
@@ -21,9 +25,9 @@ public class PickUp : MonoBehaviour, IInteractable
         return animInteractionTrigger;
     }
 
-    public void Interact(string tag)
+    public void Interact(string name)
     {
-        GameObject player = GameObject.FindGameObjectWithTag("Player");
+        GameObject player = PlayerManager.instance.Player;
         if (player == null)
         {
             Debug.LogWarning("No se encontró ningún objeto con el tag Player.");
@@ -49,7 +53,7 @@ public class PickUp : MonoBehaviour, IInteractable
         Transform[] children = player.GetComponentsInChildren<Transform>(true);
         foreach (Transform child in children)
         {
-            if (child.CompareTag(tag))
+            if (child.CompareTag(name))
             {
                 child.gameObject.SetActive(true);
                 Destroy(gameObject);

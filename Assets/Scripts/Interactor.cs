@@ -10,6 +10,7 @@ interface IInteractable
     public string getInteractText();
     public string getInteractAnimationTrigger();
 
+    public string getItemName();
     //Extraer el trigger para la animación que se debe realizar al presionar click derecho luego de interactuar con el objeto
     //public string getLCAnimationTrigger();
 }
@@ -20,7 +21,7 @@ public class Interactor : MonoBehaviour, IPickupState
     private Animator anim;
     private bool isPickingUp;
     private IInteractable currentInteractable;
-    private string currentInteractableTag;
+    private string currentInteractableName;
 
     private string animInteractTrigger;
 
@@ -47,7 +48,7 @@ public class Interactor : MonoBehaviour, IPickupState
                _isPickingUp = true; 
             }
             anim.SetTrigger(animInteractTrigger);
-            StartCoroutine(CompletePickup(currentInteractable, currentInteractableTag));
+            StartCoroutine(CompletePickup(currentInteractable, currentInteractableName));
             currentInteractable = null;
         }
     }
@@ -58,14 +59,14 @@ public class Interactor : MonoBehaviour, IPickupState
         if (interactable != null)
         {
             currentInteractable = interactable;
-            currentInteractableTag = other.tag;
+            currentInteractableName = interactable.getItemName();
 
             animInteractTrigger = interactable.getInteractAnimationTrigger();
 
             SetPromptVisible(true);
             if (InteractionPrompt != null)
             {
-                //InteractionPrompt.text = $"Press E to pickup {currentInteractableTag}";
+                //InteractionPrompt.text = $"Press E to pickup {currentInteractableName}";
                 InteractionPrompt.text = interactable.getInteractText();
             }
         }
@@ -78,7 +79,7 @@ public class Interactor : MonoBehaviour, IPickupState
             interactable.Equals(currentInteractable))
         {
             currentInteractable = null;
-            currentInteractableTag = null;
+            currentInteractableName = null;
             SetPromptVisible(false);
         }
     }
@@ -91,14 +92,14 @@ public class Interactor : MonoBehaviour, IPickupState
         }
     }
 
-    private IEnumerator CompletePickup(IInteractable interactObj, string hitTag)
+    private IEnumerator CompletePickup(IInteractable interactObj, string hitName)
     {
         //isPickingUp = true;
         SetPromptVisible(false);
 
         yield return new WaitForSeconds(0.5f);
 
-        interactObj.Interact(hitTag);
+        interactObj.Interact(hitName);
         //anim.SetInteger("Melee_w", 1);
         yield return new WaitForSeconds(0.7f);
         _isPickingUp = false;

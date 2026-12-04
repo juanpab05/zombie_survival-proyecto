@@ -25,6 +25,10 @@ public class OpenDoor : MonoBehaviour, IInteractable
         _openRotation = Quaternion.Euler(transform.eulerAngles + new Vector3(0, openAngle, 0));
     }
 
+    public string getItemName()
+    {
+        return "door";
+    }
     // Update is called once per frame
     /*void Update()
     {

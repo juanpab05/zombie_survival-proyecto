@@ -11,6 +11,9 @@ TagManager:
   - Venda
   - Botiquin
   - Pastillas
+  - wrench
+  - wheel
+  - gascan
   layers:
   - Default
   - TransparentFX
