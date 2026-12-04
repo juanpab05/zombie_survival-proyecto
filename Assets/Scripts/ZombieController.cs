@@ -24,14 +24,18 @@ public class ZombieController : MonoBehaviour
     private CapsuleCollider zombieHitbox;
     private Rigidbody zombieRigidbody;
     private bool isDead;
+    private bool isStunned;
     private bool attackInProgress;
+    private Coroutine stunRoutine;
     private Coroutine disableAttackHitboxRoutine;
     private Coroutine disableZombieHitboxRoutine;
     private bool hasHitPlayer;
 
     public bool IsAlerted => isAlerted;
 
-    [SerializeField] private float attackHitboxDuration = 0.4f;
+    [SerializeField] private float attackHitboxDuration = 0.3f;
+    [SerializeField] private float attackHitboxDelay = 0.3f;
+    [SerializeField] private float stunTime = 1.0f;
     [SerializeField] private float damage = 20f;
     [SerializeField] private float attackCooldown = 0.5f;
 
@@ -41,6 +45,11 @@ public class ZombieController : MonoBehaviour
         anim = GetComponent<Animator>();
         zombieHitbox = GetComponent<CapsuleCollider>();
         zombieRigidbody = GetComponent<Rigidbody>();
+        if (zombieRigidbody != null)
+        {
+            zombieRigidbody.isKinematic = true;
+            zombieRigidbody.useGravity = false;
+        }
 
         if (PlayerManager.instance == null)
         {
@@ -65,17 +74,6 @@ public class ZombieController : MonoBehaviour
 
         navZombie= GetComponent<NavMeshAgent>();
         attackHitbox = GetComponent<BoxCollider>();
-        /*foreach (Transform child in GetComponentsInChildren<Transform>(true))
-        {
-            if (child.name.Contains("RightHand"))
-            {
-                attackHitbox = child.GetComponent<BoxCollider>();
-                if (attackHitbox != null)
-                {
-                    break;
-                }
-            }
-        }*/
 
         if (attackHitbox == null)
         {
@@ -105,6 +103,18 @@ public class ZombieController : MonoBehaviour
     {
         if (isDead)
         {
+            return;
+        }
+
+        if (isStunned)
+        {
+            if (navZombie != null && navZombie.isActiveAndEnabled && navZombie.isOnNavMesh)
+            {
+                navZombie.isStopped = true;
+                navZombie.velocity = Vector3.zero;
+            }
+
+            anim.SetFloat("Speed", 0.0f);
             return;
         }
 
@@ -206,8 +216,11 @@ public class ZombieController : MonoBehaviour
 
         if (zombieRigidbody != null)
         {
-            zombieRigidbody.linearVelocity = Vector3.zero;
-            zombieRigidbody.angularVelocity = Vector3.zero;
+            if (!zombieRigidbody.isKinematic)
+            {
+                zombieRigidbody.linearVelocity = Vector3.zero;
+                zombieRigidbody.angularVelocity = Vector3.zero;
+            }
             zombieRigidbody.isKinematic = true;
         }
 
@@ -220,6 +233,40 @@ public class ZombieController : MonoBehaviour
         {
             disableZombieHitboxRoutine = StartCoroutine(DisableZombieHitboxAfterDelay());
         }
+    }
+
+    public void SetStunned()
+    {
+        if (isDead)
+        {
+            return;
+        }
+
+        isStunned = true;
+        anim.SetBool("Stunned", true);
+        if (navZombie != null && navZombie.isActiveAndEnabled && navZombie.isOnNavMesh)
+        {
+            navZombie.isStopped = true;
+            navZombie.ResetPath();
+            navZombie.velocity = Vector3.zero;
+        }
+
+        anim.SetFloat("Speed", 0.0f);
+        
+        if (stunRoutine != null)
+        {
+            StopCoroutine(stunRoutine);
+        }
+
+        stunRoutine = StartCoroutine(EndStunAfterDelay());
+    }
+
+    private IEnumerator EndStunAfterDelay()
+    {
+        yield return new WaitForSeconds(stunTime);
+        isStunned = false;
+        anim.SetBool("Stunned", false);
+        stunRoutine = null;
     }
 
     private IEnumerator PerformAttack()
@@ -253,7 +300,7 @@ public class ZombieController : MonoBehaviour
     private void ActivateAttackHitbox()
     {
         hasHitPlayer = false;
-        attackHitbox.enabled = true;
+        //attackHitbox.enabled = true;
 
         if (disableAttackHitboxRoutine != null)
         {
@@ -265,6 +312,8 @@ public class ZombieController : MonoBehaviour
 
     private IEnumerator DisableAttackHitboxAfterDelay()
     {
+        yield return new WaitForSeconds(attackHitboxDelay);
+        attackHitbox.enabled = true;
         yield return new WaitForSeconds(attackHitboxDuration);
         DeactivateAttackHitbox();
     }

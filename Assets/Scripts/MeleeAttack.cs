@@ -1,14 +1,27 @@
 using System.Collections;
 using UnityEngine;
+using StarterAssets;
 
-public class MeleeAttack : MonoBehaviour
+public class MeleeAttack : MonoBehaviour, IAttackState
 {
     private Animator anim;
+    private float stamina;
+    private bool isTired;
+    private bool isCrouching;
+    private bool isJumping;
     private HealthSystem healthSystem;
     private Coroutine hitboxRoutine;
+    private string attackName;
     private bool attackInProgress;
+    private bool kickInProgress;
 
-    private const float MeleeHitboxDuration = 1f;
+    public bool _isAttacking => attackInProgress;
+    public bool _isKicking => kickInProgress;
+
+    private const float MeleeHitboxDuration = 0.7f;
+    private const float MeleeHitboxDelay = 0.3f;
+    private const float KickHitboxDuration = 0.5f;
+    private const float KickHitboxDelay = 0.2f;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -20,26 +33,43 @@ public class MeleeAttack : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        stamina = anim.GetFloat("Stamina");
+        isTired = stamina<=10;
+        isCrouching = anim.GetBool("Crouching");
+        isJumping = anim.GetBool("Jump");
+       
+
         if (healthSystem != null && healthSystem.IsDead)
         {
             return;
         }
 
-        if (Input.GetKeyDown(KeyCode.Mouse0) && !attackInProgress)
+        if (Input.GetKeyDown(KeyCode.Q) && !attackInProgress && !kickInProgress && !isTired && !isCrouching && !isJumping)
         {
-            attackInProgress = true;
+            anim.SetTrigger("Kick");
+            //kickHitbox.enabled = true;    
+            kickInProgress = true;
+            attackName = "kick";
+            hitboxRoutine = StartCoroutine(DisableMeleeHitboxAfterDelay(KickHitboxDelay, KickHitboxDuration));
+        }
+
+        if (Input.GetKeyDown(KeyCode.Mouse0) && !attackInProgress && !kickInProgress && !isTired && !isJumping)
+        {
             anim.SetTrigger("Attack");
-            BroadcastMessage(
-                "SetMeleeHitboxEnabled",
-                true,
-                SendMessageOptions.DontRequireReceiver);
-            hitboxRoutine = StartCoroutine(DisableMeleeHitboxAfterDelay());
+            attackInProgress = true;
+            attackName = "punch";
+            hitboxRoutine = StartCoroutine(DisableMeleeHitboxAfterDelay(MeleeHitboxDelay, MeleeHitboxDuration));
         }
     }
 
-    private IEnumerator DisableMeleeHitboxAfterDelay()
+    private IEnumerator DisableMeleeHitboxAfterDelay(float delay, float duration)
     {
-        yield return new WaitForSeconds(MeleeHitboxDuration);
+        yield return new WaitForSeconds(delay);
+        BroadcastMessage(
+            "EnableMeleeHitbox",
+            attackName,
+            SendMessageOptions.DontRequireReceiver);
+        yield return new WaitForSeconds(duration);
         EndMeleeAttack();
     }
 
@@ -50,11 +80,12 @@ public class MeleeAttack : MonoBehaviour
             StopCoroutine(hitboxRoutine);
             hitboxRoutine = null;
         }
+        kickInProgress = false;
+        attackInProgress = false;
 
         BroadcastMessage(
-            "SetMeleeHitboxEnabled",
-            false,
+            "DisableMeleeHitbox",
+            attackName,
             SendMessageOptions.DontRequireReceiver);
-        attackInProgress = false;
     }
 }

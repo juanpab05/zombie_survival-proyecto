@@ -18,6 +18,8 @@ public class InventoryHotbar : MonoBehaviour
     public HealthSystem healthSystem;
     public GameObject[] weaponModels;
 
+    private Animator anim;
+
     private void Start()
     {
         if (healthSystem == null)
@@ -25,6 +27,8 @@ public class InventoryHotbar : MonoBehaviour
 
         UpdateHotbarUI();
         UpdateHandVisuals();
+        anim = GetComponent<Animator>();
+        //anim.SetInteger("Melee_w", 1);
     }
 
     private void Update()

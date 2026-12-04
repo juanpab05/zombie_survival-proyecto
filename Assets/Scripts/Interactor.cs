@@ -2,24 +2,39 @@
 using UnityEngine;
 using TMPro;
 using System.Collections;
+using StarterAssets;
 
 interface IInteractable
 {
     public void Interact(string tag);
+    public string getInteractText();
+    public string getInteractAnimationTrigger();
+
+    public string getItemName();
+    //Extraer el trigger para la animación que se debe realizar al presionar click derecho luego de interactuar con el objeto
+    //public string getLCAnimationTrigger();
 }
 
-public class Interactor : MonoBehaviour
+public class Interactor : MonoBehaviour, IPickupState
 {
     public TMP_Text InteractionPrompt;
     private Animator anim;
     private bool isPickingUp;
     private IInteractable currentInteractable;
-    private string currentInteractableTag;
+    private string currentInteractableName;
+
+    private string animInteractTrigger;
+
+    private bool _isPickingUp;
+
+    public bool IsPickingUp => _isPickingUp;
+
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         anim = GetComponent<Animator>();
+        _isPickingUp = false;
         SetPromptVisible(false);
     }
 
@@ -28,33 +43,43 @@ public class Interactor : MonoBehaviour
     {
         if (Input.GetKeyDown(KeyCode.E) && currentInteractable != null && !isPickingUp)
         {
-            anim.SetTrigger("Pickup");
-            StartCoroutine(CompletePickup(currentInteractable, currentInteractableTag));
+            if (animInteractTrigger == "Pickup")
+            {
+               _isPickingUp = true; 
+            }
+            anim.SetTrigger(animInteractTrigger);
+            StartCoroutine(CompletePickup(currentInteractable, currentInteractableName));
+            currentInteractable = null;
         }
     }
 
     private void OnTriggerEnter(Collider other)
     {
-        if (other.TryGetComponent(out IInteractable interactable))
+        IInteractable interactable = other.GetComponentInParent<IInteractable>();
+        if (interactable != null)
         {
             currentInteractable = interactable;
-            currentInteractableTag = other.tag;
+            currentInteractableName = interactable.getItemName();
+
+            animInteractTrigger = interactable.getInteractAnimationTrigger();
 
             SetPromptVisible(true);
             if (InteractionPrompt != null)
             {
-                InteractionPrompt.text = $"Press E to pickup {currentInteractableTag}";
+                //InteractionPrompt.text = $"Press E to pickup {currentInteractableName}";
+                InteractionPrompt.text = interactable.getInteractText();
             }
         }
     }
 
     private void OnTriggerExit(Collider other)
     {
-        if (other.TryGetComponent(out IInteractable interactable) &&
+        IInteractable interactable = other.GetComponentInParent<IInteractable>();
+        if (interactable != null &&
             interactable.Equals(currentInteractable))
         {
             currentInteractable = null;
-            currentInteractableTag = null;
+            currentInteractableName = null;
             SetPromptVisible(false);
         }
     }
@@ -67,15 +92,16 @@ public class Interactor : MonoBehaviour
         }
     }
 
-    private IEnumerator CompletePickup(IInteractable interactObj, string hitTag)
+    private IEnumerator CompletePickup(IInteractable interactObj, string hitName)
     {
-        isPickingUp = true;
+        //isPickingUp = true;
         SetPromptVisible(false);
 
         yield return new WaitForSeconds(0.5f);
 
-        interactObj.Interact(hitTag);
-        anim.SetInteger("Melee_w", 1);
-        isPickingUp = false;
+        interactObj.Interact(hitName);
+        //anim.SetInteger("Melee_w", 1);
+        yield return new WaitForSeconds(0.7f);
+        _isPickingUp = false;
     }
 }

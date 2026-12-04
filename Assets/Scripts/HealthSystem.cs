@@ -56,14 +56,13 @@ public class HealthSystem : MonoBehaviour
         {
             Die();
         }
-
         updateHealthBar(health);
     }
     
     public void TakeDamage(float damage)
     {
         health -= damage;
-        Debug.Log(health);
+        Debug.Log($"Damage taken {damage}");
 
         if (health <= 0 && !deathTriggered)
         {
