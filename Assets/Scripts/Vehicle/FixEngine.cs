@@ -1,3 +1,4 @@
+using System.Xml;
 using UnityEngine;
 
 public class FixEngine : MonoBehaviour, IInteractable
@@ -5,6 +6,7 @@ public class FixEngine : MonoBehaviour, IInteractable
     //[Header("Ítem para el inventario (Hotbar)")]
     //public ItemData itemData;
     public GameObject engineSmoke;
+    public GameObject carHood;
     private string interactMessage = "Press E to fix the engine";
     private string hintMessage = "You need a wrench to fix this engine";
     private string requiredItem = "wrench";
@@ -96,6 +98,7 @@ public class FixEngine : MonoBehaviour, IInteractable
         {
             objectInHand.gameObject.SetActive(false);
             engineSmoke.SetActive(false);
+            carHood.transform.Rotate(5, 0, 0, Space.Self);
             isFixed = true;
             interactHitbox.enabled = false; 
         }
