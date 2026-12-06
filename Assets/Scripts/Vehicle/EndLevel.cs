@@ -1,11 +1,13 @@
 using UnityEngine;
+using UnityEngine.Playables;
 
 public class EndLevel : MonoBehaviour, IInteractable
 {
     private string interactMessage = "Press E to escape in the car (END LEVEL)";
     private string hintMessage = "You havent fixed all of the car";
-    private string animInteractionTrigger = "Pickup";
+    private string animInteractionTrigger = "OpenDoor";
     private BoxCollider doorHitbox;
+    public GameObject endLevelCutscene;
     public GameObject wheelInteract;
     private ChangeWheel wheelScript;
     public GameObject engineInteract;
@@ -37,6 +39,12 @@ public class EndLevel : MonoBehaviour, IInteractable
     {
         return "null";
     }
+
+    public float getAnimationDuration()
+    {
+        return 0f;
+    }
+
     private void CheckCarStatus()
     {
         isWheelFixed = wheelScript._isFixed;
@@ -93,6 +101,7 @@ public class EndLevel : MonoBehaviour, IInteractable
         {
            Debug.Log("Interactuar con puerta del carro");
            doorHitbox.enabled = false;
+           endLevelCutscene.SetActive(true);
         }
         return;
     }

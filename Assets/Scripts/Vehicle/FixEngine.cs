@@ -1,22 +1,26 @@
-using System.Xml;
 using UnityEngine;
+using System.Collections;
 
 public class FixEngine : MonoBehaviour, IInteractable
 {
     //[Header("Ítem para el inventario (Hotbar)")]
     //public ItemData itemData;
+    public GameObject animAudioLocation;
+    private AudioSource animAudioSource;
     public GameObject engineSmoke;
     public GameObject carHood;
     private string interactMessage = "Press E to fix the engine";
     private string hintMessage = "You need a wrench to fix this engine";
     private string requiredItem = "wrench";
-    private string animInteractionTrigger = "Pickup";
+    private string animInteractionTrigger = "FixEngine";
     private bool isItemInHand;
     private Transform objectInHand;
     private GameObject player;
     private bool isFixed;
     public bool _isFixed => isFixed;
     private BoxCollider interactHitbox;
+    private Coroutine interactRoutine;
+    private float animDuration = 3.5f;
 
     public string getInteractText()
     {  
@@ -38,9 +42,15 @@ public class FixEngine : MonoBehaviour, IInteractable
         return requiredItem;
     }
 
+    public float getAnimationDuration()
+    {
+        return animDuration;
+    }
+
     public void Start()
     {
         interactHitbox = GetComponent<BoxCollider>();
+        animAudioSource = animAudioLocation.GetComponent<AudioSource>();
         player = PlayerManager.instance.Player;
         if (player == null)
         {
@@ -96,12 +106,32 @@ public class FixEngine : MonoBehaviour, IInteractable
 
         if (isItemInHand)
         {
-            objectInHand.gameObject.SetActive(false);
-            engineSmoke.SetActive(false);
-            carHood.transform.Rotate(5, 0, 0, Space.Self);
-            isFixed = true;
             interactHitbox.enabled = false; 
+            animAudioSource.Play(0);  
+            interactRoutine = StartCoroutine(waitForAnimation());      
         }
         return;     
     }
+
+    private IEnumerator waitForAnimation()
+    {
+        yield return new WaitForSeconds(animDuration);
+        finishInteract();
+    }
+
+    private void finishInteract()
+    {
+        if (interactRoutine != null)
+        {
+            StopCoroutine(interactRoutine);
+            interactRoutine = null;
+        }
+
+        animAudioSource.Stop();
+        objectInHand.gameObject.SetActive(false);
+        engineSmoke.SetActive(false);
+        carHood.transform.Rotate(5, 0, 0, Space.Self);
+        isFixed = true;
+    }
+    
 }

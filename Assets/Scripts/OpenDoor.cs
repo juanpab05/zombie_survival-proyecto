@@ -63,6 +63,11 @@ public class OpenDoor : MonoBehaviour, IInteractable
         return animInteractTrigger;
     }
 
+    public float getAnimationDuration()
+    {
+        return 0f;
+    }
+
 
     private IEnumerator ToggleDoor()
     {
