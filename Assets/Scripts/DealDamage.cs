@@ -45,10 +45,10 @@ public class DealDamage : MonoBehaviour
 
         if (attackName == "kick")
         {
-            zombieController.SetStunned(1.0f);
+            zombieController.SetStunned(1.0f, 1);
         } else
         {
-            zombieController.SetStunned(0.2f);
+            zombieController.SetStunned(0.2f, 0);
         }
         
         Debug.Log($"Melee damage: {damageToDeal}");

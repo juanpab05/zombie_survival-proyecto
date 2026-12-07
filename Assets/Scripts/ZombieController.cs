@@ -20,10 +20,13 @@ public class ZombieController : MonoBehaviour
     private Animator anim;
     public GameObject voiceSoundGameObject;
     private AudioSource voiceSound;
+    private bool isVoiceSoundPlaying = false;
     public GameObject attackVoiceSoundGameObject;
     private AudioSource attackVoiceSound;
     public GameObject painVoiceSoundGameObject;
     private AudioSource painVoiceSound;
+    public GameObject shortPainVoiceSoundGameObject;
+    private AudioSource shortPainVoiceSound;
     public GameObject leftAttackGameObject;
     private BoxCollider leftAttackHitbox;
     public GameObject rightAttackGameObject;
@@ -63,9 +66,10 @@ public class ZombieController : MonoBehaviour
         kickHitbox = kickGameObject.GetComponent<BoxCollider>();
 
         voiceSound = voiceSoundGameObject.GetComponent<AudioSource>();
-        voiceSound.loop = true;
+        //voiceSound.loop = true;
         attackVoiceSound = attackVoiceSoundGameObject.GetComponent<AudioSource>();
         painVoiceSound = painVoiceSoundGameObject.GetComponent<AudioSource>();
+        shortPainVoiceSound = shortPainVoiceSoundGameObject.GetComponent<AudioSource>();
 
         if (zombieRigidbody != null)
         {
@@ -108,16 +112,13 @@ public class ZombieController : MonoBehaviour
     {
         if (isDead)
         {
-            voiceSound.Stop();
             return;
         }
 
         anim.SetBool("isAlerted", isAlerted);
 
         if (isStunned)
-        {
-            voiceSound.Stop();
-            
+        { 
             if (navZombie != null && navZombie.isActiveAndEnabled && navZombie.isOnNavMesh)
             {
                 navZombie.isStopped = true;
@@ -130,13 +131,12 @@ public class ZombieController : MonoBehaviour
 
         if (target == null)
         {
-            //anim.SetFloat("Speed", 0.0f);
             return;
         }
 
         if (navZombie == null || !navZombie.isActiveAndEnabled || !navZombie.isOnNavMesh)
         {
-            anim.SetFloat("Speed", 0.0f);
+            //anim.SetFloat("Speed", 0.0f);
             return;
         }
 
@@ -149,7 +149,12 @@ public class ZombieController : MonoBehaviour
             isUncrouchedPlayerNearby)
         {
             isAlerted = true;
-            voiceSound.Play(0);
+            if (!voiceSound.isPlaying && !attackVoiceSound.isPlaying && 
+                !painVoiceSound.isPlaying && !shortPainVoiceSound.isPlaying && !isDead)
+            {
+              voiceSound.Play(0);
+            }
+            
             if (distance <= attackRange && !attackInProgress)
             {
                 navZombie.isStopped = true;
@@ -204,12 +209,13 @@ public class ZombieController : MonoBehaviour
     {
         isDead = dead;
 
-
         if (!isDead)
         {
             return;
         }
-
+        voiceSound.Stop();
+        attackVoiceSound.Stop();
+        painVoiceSound.Stop();
         /*if (anim != null)
         {
             anim.SetFloat("Speed", 0.0f);
@@ -247,7 +253,8 @@ public class ZombieController : MonoBehaviour
         }
     }
 
-    public void SetStunned(float stunTime)
+    // attackType = tipo de ataque recibido por el zombi: 0 = puño (aturdimiento leve), 1 = patada (aturdimiento largo)
+    public void SetStunned(float stunTime, int attackType)
     {
         if (isDead)
         {
@@ -255,7 +262,19 @@ public class ZombieController : MonoBehaviour
         }
 
         isStunned = true;
-        painVoiceSound.Play(0);
+        voiceSound.Stop();
+        attackVoiceSound.Stop();
+        if (!painVoiceSound.isPlaying && !shortPainVoiceSound.isPlaying)
+        {
+            if (attackType == 0)
+            {
+                shortPainVoiceSound.Play(0);
+            }
+            if (attackType == 1)
+            {
+                painVoiceSound.Play(0);  
+            }
+        }
         anim.SetBool("Stunned", true);
         if (navZombie != null && navZombie.isActiveAndEnabled && navZombie.isOnNavMesh)
         {
@@ -278,7 +297,6 @@ public class ZombieController : MonoBehaviour
     {
         yield return new WaitForSeconds(seconds);
         isStunned = false;
-        painVoiceSound.Stop();
         anim.SetBool("Stunned", false);
         stunRoutine = null;
     }
@@ -303,8 +321,16 @@ public class ZombieController : MonoBehaviour
             currentAttackHitbox = kickHitbox;
             break;
         }
-        attackVoiceSound.Play(0);
-        //anim.SetTrigger("Attack");
+
+        voiceSound.Stop();
+
+        //if (!isAttackVoiceSoundPlaying)
+        if (!attackVoiceSound.isPlaying)
+        {
+            attackVoiceSound.Play(0);
+            //isAttackVoiceSoundPlaying = true;
+        }
+
         yield return null;
 
         while (!isDead && !(anim.GetCurrentAnimatorStateInfo(0).IsName("LeftAttack") 
@@ -353,7 +379,6 @@ public class ZombieController : MonoBehaviour
         //attackHitbox.enabled = true;
         currentAttackHitbox.enabled = true;
         yield return new WaitForSeconds(attackHitboxDuration);
-        attackVoiceSound.Stop();
         DeactivateAttackHitbox();
     }
 
