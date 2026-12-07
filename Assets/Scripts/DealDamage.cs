@@ -42,10 +42,15 @@ public class DealDamage : MonoBehaviour
         float damageToDeal = zombieController.IsAlerted ? damage : (isWeapon? 100f : damage*2);
         zombie.TakeDamage(damageToDeal);
         Debug.Log($"attackName: {attackName}");
+
         if (attackName == "kick")
         {
-            zombieController.SetStunned();
+            zombieController.SetStunned(1.0f);
+        } else
+        {
+            zombieController.SetStunned(0.2f);
         }
+        
         Debug.Log($"Melee damage: {damageToDeal}");
         
         SetMeleeHitboxEnabled(attackName, false);

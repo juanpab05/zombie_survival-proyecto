@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 7b26fb7bf92ec154f8dd05cde2badac7
+guid: 9724e7f0fa0b71f4a81dfba29bf0557b
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
@@ -32,7 +32,7 @@ ModelImporter:
     extraUserProperties: []
     clipAnimations:
     - serializedVersion: 16
-      name: zombie_walk
+      name: z_walk
       takeName: mixamo.com
       internalID: -203655887218126122
       firstFrame: 0
@@ -45,12 +45,12 @@ ModelImporter:
       hasAdditiveReferencePose: 0
       loopTime: 1
       loopBlend: 0
-      loopBlendOrientation: 1
-      loopBlendPositionY: 1
+      loopBlendOrientation: 0
+      loopBlendPositionY: 0
       loopBlendPositionXZ: 0
       keepOriginalOrientation: 0
       keepOriginalPositionY: 0
-      keepOriginalPositionXZ: 1
+      keepOriginalPositionXZ: 0
       heightFromFeet: 1
       mirror: 0
       bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000u
