@@ -5,11 +5,15 @@ public class DealDamage : MonoBehaviour
     [SerializeField] private int damage;
     [SerializeField] private string attackName;
     [SerializeField] private bool isWeapon;
+    public GameObject impactSoundGameObject;
+    private AudioSource impactSound;
     private BoxCollider hitbox;
 
     private void Awake()
     {
         hitbox = GetComponent<BoxCollider>();
+        impactSound = impactSoundGameObject.GetComponent<AudioSource>();
+
         if (hitbox != null)
         {
             hitbox.enabled = false;
@@ -41,11 +45,17 @@ public class DealDamage : MonoBehaviour
         //el ataque sigiloso realiza 100 de daño y mata al zombi instantaneamente.
         float damageToDeal = zombieController.IsAlerted ? damage : (isWeapon? 100f : damage*2);
         zombie.TakeDamage(damageToDeal);
+        impactSound.Play(0);
         Debug.Log($"attackName: {attackName}");
+
         if (attackName == "kick")
         {
-            zombieController.SetStunned();
+            zombieController.SetStunned(1.0f, 1);
+        } else
+        {
+            zombieController.SetStunned(0.2f, 0);
         }
+        
         Debug.Log($"Melee damage: {damageToDeal}");
         
         SetMeleeHitboxEnabled(attackName, false);

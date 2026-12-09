@@ -16,11 +16,25 @@ public class ZombieController : MonoBehaviour
     Transform target;
     private ThirdPersonController playerController;
     NavMeshAgent navZombie;
-
     private bool isAlerted = false;
-
     private Animator anim;
-    private BoxCollider attackHitbox;
+    public GameObject voiceSoundGameObject;
+    private AudioSource voiceSound;
+    private bool isVoiceSoundPlaying = false;
+    public GameObject attackVoiceSoundGameObject;
+    private AudioSource attackVoiceSound;
+    public GameObject painVoiceSoundGameObject;
+    private AudioSource painVoiceSound;
+    public GameObject shortPainVoiceSoundGameObject;
+    private AudioSource shortPainVoiceSound;
+    public GameObject leftAttackGameObject;
+    private BoxCollider leftAttackHitbox;
+    public GameObject rightAttackGameObject;
+    private BoxCollider rightAttackHitbox;
+    public GameObject kickGameObject;
+    private BoxCollider kickHitbox;
+    private int attackToRealize;
+    private BoxCollider currentAttackHitbox;
     private CapsuleCollider zombieHitbox;
     private Rigidbody zombieRigidbody;
     private bool isDead;
@@ -35,7 +49,7 @@ public class ZombieController : MonoBehaviour
 
     [SerializeField] private float attackHitboxDuration = 0.3f;
     [SerializeField] private float attackHitboxDelay = 0.3f;
-    [SerializeField] private float stunTime = 1.0f;
+    //[SerializeField] private float stunTime = 1.0f;
     [SerializeField] private float damage = 20f;
     [SerializeField] private float attackCooldown = 0.5f;
 
@@ -45,6 +59,18 @@ public class ZombieController : MonoBehaviour
         anim = GetComponent<Animator>();
         zombieHitbox = GetComponent<CapsuleCollider>();
         zombieRigidbody = GetComponent<Rigidbody>();
+        navZombie= GetComponent<NavMeshAgent>();
+
+        leftAttackHitbox = leftAttackGameObject.GetComponent<BoxCollider>();
+        rightAttackHitbox = rightAttackGameObject.GetComponent<BoxCollider>();
+        kickHitbox = kickGameObject.GetComponent<BoxCollider>();
+
+        voiceSound = voiceSoundGameObject.GetComponent<AudioSource>();
+        //voiceSound.loop = true;
+        attackVoiceSound = attackVoiceSoundGameObject.GetComponent<AudioSource>();
+        painVoiceSound = painVoiceSoundGameObject.GetComponent<AudioSource>();
+        shortPainVoiceSound = shortPainVoiceSoundGameObject.GetComponent<AudioSource>();
+
         if (zombieRigidbody != null)
         {
             zombieRigidbody.isKinematic = true;
@@ -72,23 +98,6 @@ public class ZombieController : MonoBehaviour
             Debug.LogError("ThirdPersonController is missing from the player.", this);
         }
 
-        navZombie= GetComponent<NavMeshAgent>();
-        attackHitbox = GetComponent<BoxCollider>();
-
-        if (attackHitbox == null)
-        {
-            attackHitbox = GetComponentInChildren<BoxCollider>(true);
-        }
-
-        if (attackHitbox != null)
-        {
-            attackHitbox.isTrigger = true;
-            attackHitbox.enabled = false;
-        }
-        else
-        {
-            Debug.LogError("Zombie attack BoxCollider was not found on this zombie or its bones.", this);
-        }
 
         if (navZombie == null)
         {
@@ -106,8 +115,10 @@ public class ZombieController : MonoBehaviour
             return;
         }
 
+        anim.SetBool("isAlerted", isAlerted);
+
         if (isStunned)
-        {
+        { 
             if (navZombie != null && navZombie.isActiveAndEnabled && navZombie.isOnNavMesh)
             {
                 navZombie.isStopped = true;
@@ -120,13 +131,12 @@ public class ZombieController : MonoBehaviour
 
         if (target == null)
         {
-            //anim.SetFloat("Speed", 0.0f);
             return;
         }
 
         if (navZombie == null || !navZombie.isActiveAndEnabled || !navZombie.isOnNavMesh)
         {
-            anim.SetFloat("Speed", 0.0f);
+            //anim.SetFloat("Speed", 0.0f);
             return;
         }
 
@@ -139,6 +149,12 @@ public class ZombieController : MonoBehaviour
             isUncrouchedPlayerNearby)
         {
             isAlerted = true;
+            if (!voiceSound.isPlaying && !attackVoiceSound.isPlaying && 
+                !painVoiceSound.isPlaying && !shortPainVoiceSound.isPlaying && !isDead)
+            {
+              voiceSound.Play(0);
+            }
+            
             if (distance <= attackRange && !attackInProgress)
             {
                 navZombie.isStopped = true;
@@ -165,9 +181,10 @@ public class ZombieController : MonoBehaviour
             navZombie.isStopped = true;
             navZombie.ResetPath();
             isAlerted = false;
+            voiceSound.Stop();
         }
 
-        DetectPlayerHit();
+        //DetectPlayerHit();
         anim.SetFloat("Speed", navZombie.velocity.magnitude);
     }
 
@@ -196,7 +213,9 @@ public class ZombieController : MonoBehaviour
         {
             return;
         }
-
+        voiceSound.Stop();
+        attackVoiceSound.Stop();
+        painVoiceSound.Stop();
         /*if (anim != null)
         {
             anim.SetFloat("Speed", 0.0f);
@@ -224,10 +243,9 @@ public class ZombieController : MonoBehaviour
             zombieRigidbody.isKinematic = true;
         }
 
-        if (attackHitbox != null)
-        {
-            DeactivateAttackHitbox();
-        }
+
+        DeactivateAttackHitbox();
+        
 
         if (zombieHitbox != null)
         {
@@ -235,7 +253,8 @@ public class ZombieController : MonoBehaviour
         }
     }
 
-    public void SetStunned()
+    // attackType = tipo de ataque recibido por el zombi: 0 = puño (aturdimiento leve), 1 = patada (aturdimiento largo)
+    public void SetStunned(float stunTime, int attackType)
     {
         if (isDead)
         {
@@ -243,6 +262,19 @@ public class ZombieController : MonoBehaviour
         }
 
         isStunned = true;
+        voiceSound.Stop();
+        attackVoiceSound.Stop();
+        if (!painVoiceSound.isPlaying && !shortPainVoiceSound.isPlaying)
+        {
+            if (attackType == 0)
+            {
+                shortPainVoiceSound.Play(0);
+            }
+            if (attackType == 1)
+            {
+                painVoiceSound.Play(0);  
+            }
+        }
         anim.SetBool("Stunned", true);
         if (navZombie != null && navZombie.isActiveAndEnabled && navZombie.isOnNavMesh)
         {
@@ -258,12 +290,12 @@ public class ZombieController : MonoBehaviour
             StopCoroutine(stunRoutine);
         }
 
-        stunRoutine = StartCoroutine(EndStunAfterDelay());
+        stunRoutine = StartCoroutine(EndStunAfterDelay(stunTime));
     }
 
-    private IEnumerator EndStunAfterDelay()
+    private IEnumerator EndStunAfterDelay(float seconds)
     {
-        yield return new WaitForSeconds(stunTime);
+        yield return new WaitForSeconds(seconds);
         isStunned = false;
         anim.SetBool("Stunned", false);
         stunRoutine = null;
@@ -271,20 +303,51 @@ public class ZombieController : MonoBehaviour
 
     private IEnumerator PerformAttack()
     {
-        anim.SetTrigger("Attack");
+        attackToRealize = Random.Range(0, 3);
+        switch (attackToRealize)
+        {
+            case 0:
+            anim.SetTrigger("LeftAttack");
+            currentAttackHitbox = leftAttackHitbox;
+            break;
+
+            case 1:
+            anim.SetTrigger("RightAttack");
+            currentAttackHitbox = rightAttackHitbox;
+            break;
+
+            case 2:
+            anim.SetTrigger("Kick");
+            currentAttackHitbox = kickHitbox;
+            break;
+        }
+
+        voiceSound.Stop();
+
+        //if (!isAttackVoiceSoundPlaying)
+        if (!attackVoiceSound.isPlaying)
+        {
+            attackVoiceSound.Play(0);
+            //isAttackVoiceSoundPlaying = true;
+        }
+
         yield return null;
 
-        while (!isDead && !anim.GetCurrentAnimatorStateInfo(0).IsName("Attack"))
+        while (!isDead && !(anim.GetCurrentAnimatorStateInfo(0).IsName("LeftAttack") 
+                            || anim.GetCurrentAnimatorStateInfo(0).IsName("RightAttack") 
+                            || anim.GetCurrentAnimatorStateInfo(0).IsName("Kick")))
         {
             yield return null;
         }
 
-        if (!isDead && attackHitbox != null)
+        if (!isDead && currentAttackHitbox != null)
         {
             ActivateAttackHitbox();
         }
 
-        while (!isDead && anim.GetCurrentAnimatorStateInfo(0).IsName("Attack"))
+        while (!isDead && (anim.GetCurrentAnimatorStateInfo(0).IsName("LeftAttack") 
+                            || anim.GetCurrentAnimatorStateInfo(0).IsName("RightAttack") 
+                            || anim.GetCurrentAnimatorStateInfo(0).IsName("Kick")))
         {
             yield return null;
         }
@@ -313,7 +376,8 @@ public class ZombieController : MonoBehaviour
     private IEnumerator DisableAttackHitboxAfterDelay()
     {
         yield return new WaitForSeconds(attackHitboxDelay);
-        attackHitbox.enabled = true;
+        //attackHitbox.enabled = true;
+        currentAttackHitbox.enabled = true;
         yield return new WaitForSeconds(attackHitboxDuration);
         DeactivateAttackHitbox();
     }
@@ -326,10 +390,11 @@ public class ZombieController : MonoBehaviour
             disableAttackHitboxRoutine = null;
         }
 
-        if (attackHitbox != null)
+        /*if (attackHitbox != null)
         {
             attackHitbox.enabled = false;
-        }
+        }*/
+        currentAttackHitbox.enabled = false;
         hasHitPlayer = false;
     }
 
@@ -353,50 +418,4 @@ public class ZombieController : MonoBehaviour
         }
     }
 
-    private void OnTriggerEnter(Collider other)
-    {
-        TryDamagePlayer(other);
-    }
-
-    private void DetectPlayerHit()
-    {
-        if (attackHitbox == null || !attackHitbox.enabled)
-        {
-            return;
-        }
-
-        Collider[] overlaps = Physics.OverlapBox(
-            attackHitbox.bounds.center,
-            attackHitbox.bounds.extents,
-            attackHitbox.transform.rotation,
-            ~0,
-            QueryTriggerInteraction.Collide);
-
-        foreach (Collider overlap in overlaps)
-        {
-            TryDamagePlayer(overlap);
-            if (hasHitPlayer)
-            {
-                break;
-            }
-        }
-    }
-
-    private void TryDamagePlayer(Collider other)
-    {
-        if (attackHitbox == null || !attackHitbox.enabled || hasHitPlayer)
-        {
-            return;
-        }
-
-        HealthSystem playerHealth = other.GetComponentInParent<HealthSystem>();
-        if (playerHealth == null || !playerHealth.CompareTag("Player") || playerHealth.IsDead)
-        {
-            return;
-        }
-
-        hasHitPlayer = true;
-        playerHealth.TakeDamage(damage);
-        DeactivateAttackHitbox();
-    }
 }

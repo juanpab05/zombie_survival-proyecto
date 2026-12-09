@@ -9,10 +9,9 @@ interface IInteractable
     public void Interact(string tag);
     public string getInteractText();
     public string getInteractAnimationTrigger();
-
     public string getItemName();
-    //Extraer el trigger para la animación que se debe realizar al presionar click derecho luego de interactuar con el objeto
-    //public string getLCAnimationTrigger();
+    public float getAnimationDuration();
+
 }
 
 public class Interactor : MonoBehaviour, IPickupState
@@ -24,6 +23,8 @@ public class Interactor : MonoBehaviour, IPickupState
     private string currentInteractableName;
 
     private string animInteractTrigger;
+
+    private float animDuration;
 
     private bool _isPickingUp;
 
@@ -43,7 +44,7 @@ public class Interactor : MonoBehaviour, IPickupState
     {
         if (Input.GetKeyDown(KeyCode.E) && currentInteractable != null && !isPickingUp)
         {
-            if (animInteractTrigger == "Pickup")
+            if (animInteractTrigger != "OpenDoor")
             {
                _isPickingUp = true; 
             }
@@ -62,7 +63,11 @@ public class Interactor : MonoBehaviour, IPickupState
             currentInteractableName = interactable.getItemName();
 
             animInteractTrigger = interactable.getInteractAnimationTrigger();
-
+            animDuration = interactable.getAnimationDuration();
+            if (animDuration == 0f)
+            {
+                animDuration = 0.7f;
+            }
             SetPromptVisible(true);
             if (InteractionPrompt != null)
             {
@@ -101,7 +106,7 @@ public class Interactor : MonoBehaviour, IPickupState
 
         interactObj.Interact(hitName);
         //anim.SetInteger("Melee_w", 1);
-        yield return new WaitForSeconds(0.7f);
+        yield return new WaitForSeconds(animDuration);
         _isPickingUp = false;
     }
 }
