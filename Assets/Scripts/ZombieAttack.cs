@@ -13,6 +13,7 @@ public class ZombieAttack : MonoBehaviour
     {
         hitbox = GetComponent<BoxCollider>();
         impactSound = impactSoundGameObject.GetComponent<AudioSource>();
+        
         if (hitbox != null)
         {
             hitbox.enabled = false;

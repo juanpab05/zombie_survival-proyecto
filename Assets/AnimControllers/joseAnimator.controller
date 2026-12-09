@@ -121,7 +121,7 @@ AnimatorStateTransition:
     m_ConditionEvent: Crouching
     m_EventTreshold: 0
   - m_ConditionMode: 6
-    m_ConditionEvent: Melee_w
+    m_ConditionEvent: CurrentItem
     m_EventTreshold: 0
   m_DstStateMachine: {fileID: 0}
   m_DstState: {fileID: -3514485720735499197}
@@ -232,7 +232,7 @@ AnimatorStateTransition:
     m_ConditionEvent: Attack
     m_EventTreshold: 0
   - m_ConditionMode: 6
-    m_ConditionEvent: Melee_w
+    m_ConditionEvent: CurrentItem
     m_EventTreshold: 0
   - m_ConditionMode: 1
     m_ConditionEvent: Sprint
@@ -562,7 +562,7 @@ AnimatorStateTransition:
     m_ConditionEvent: Attack
     m_EventTreshold: 0
   - m_ConditionMode: 6
-    m_ConditionEvent: Melee_w
+    m_ConditionEvent: CurrentItem
     m_EventTreshold: 1
   - m_ConditionMode: 1
     m_ConditionEvent: Sprint
@@ -1085,7 +1085,7 @@ AnimatorController:
     m_DefaultInt: 0
     m_DefaultBool: 0
     m_Controller: {fileID: 9100000}
-  - m_Name: Melee_w
+  - m_Name: CurrentItem
     m_Type: 3
     m_DefaultFloat: 0
     m_DefaultInt: 0
@@ -1792,7 +1792,7 @@ AnimatorStateTransition:
     m_ConditionEvent: Attack
     m_EventTreshold: 0
   - m_ConditionMode: 6
-    m_ConditionEvent: Melee_w
+    m_ConditionEvent: CurrentItem
     m_EventTreshold: 1
   - m_ConditionMode: 2
     m_ConditionEvent: Sprint
@@ -2229,7 +2229,7 @@ AnimatorStateTransition:
     m_ConditionEvent: Attack
     m_EventTreshold: 0
   - m_ConditionMode: 6
-    m_ConditionEvent: Melee_w
+    m_ConditionEvent: CurrentItem
     m_EventTreshold: 1
   m_DstStateMachine: {fileID: 0}
   m_DstState: {fileID: 6425885934733874980}
@@ -2419,7 +2419,7 @@ AnimatorStateTransition:
     m_ConditionEvent: Attack
     m_EventTreshold: 0
   - m_ConditionMode: 6
-    m_ConditionEvent: Melee_w
+    m_ConditionEvent: CurrentItem
     m_EventTreshold: 0
   - m_ConditionMode: 2
     m_ConditionEvent: Sprint

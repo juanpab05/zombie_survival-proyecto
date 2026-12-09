@@ -9,13 +9,13 @@ public class ItemPickupObject : MonoBehaviour
 
     private void Update()
     {
-        if (playerInRange && Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
+        /*if (playerInRange && Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
         {
             if (playerInventory != null && playerInventory.AddItem(itemData))
             {
                 Destroy(gameObject);
             }
-        }
+        }*/
     }
 
     private void OnTriggerEnter(Collider other)

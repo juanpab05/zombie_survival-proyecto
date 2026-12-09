@@ -1,19 +1,9 @@
 fileFormatVersion: 2
-guid: 4e0732eb563bf2649a7012a9249d3b44
+guid: 0285af8d6a372a044a8ca2ef7b11c746
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects:
-  - first:
-      type: UnityEngine:Texture2D
-      assembly: UnityEngine.CoreModule
-      name: gombal
-    second: {fileID: 2800000, guid: 8dd690250382c1741aa7c06291713f2b, type: 3}
-  - first:
-      type: UnityEngine:Texture2D
-      assembly: UnityEngine.CoreModule
-      name: tv Base Color
-    second: {fileID: 2800000, guid: 87513ebaf9e69aa46983612fd9eafb84, type: 3}
+  externalObjects: {}
   materials:
     materialImportMode: 2
     materialName: 0
