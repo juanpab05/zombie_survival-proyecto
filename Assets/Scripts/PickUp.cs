@@ -25,6 +25,11 @@ public class PickUp : MonoBehaviour, IInteractable
         return animInteractionTrigger;
     }
 
+    public float getAnimationDuration()
+    {
+        return 0f;
+    }
+
     public void Interact(string name)
     {
         GameObject player = PlayerManager.instance.Player;

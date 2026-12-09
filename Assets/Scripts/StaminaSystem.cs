@@ -6,6 +6,8 @@ using StarterAssets;
 public class StaminaSystem : MonoBehaviour
 {
     [SerializeField] private RectTransform staminaBar;
+    public GameObject tiredSoundGameObject;
+    private AudioSource tiredSound;
     [SerializeField] private float stamina = 100;
     [SerializeField] private float staminaRegeneration = 10;
     [SerializeField] private float staminaRegenerationCrouch = 20;
@@ -14,7 +16,6 @@ public class StaminaSystem : MonoBehaviour
     [SerializeField] private float jumpStamina = 20;
     [SerializeField] private float sprintStamina = 5;
     [SerializeField] private float coolDownDuration = 1.0f;
-
     private float currentStamina;
     private bool isSprinting;
     private bool isAttacking;
@@ -37,13 +38,17 @@ public class StaminaSystem : MonoBehaviour
         anim = GetComponent<Animator>();
         thirdPersonController = GetComponent<ThirdPersonController>();
         meleeAttack = GetComponent<MeleeAttack>();
+        tiredSound = tiredSoundGameObject.GetComponent<AudioSource>();
     }
 
     // Update is called once per frame
     void Update()
     {
         //Debug.Log($"Stamina: {stamina}");
-        
+        if (!tiredSound.isPlaying && stamina <= 10)
+        {
+            tiredSound.Play(0);
+        }
         float totalDecreaseAmmount = 0;
         isCrouching = anim.GetBool("Crouching");
         isSprinting = anim.GetBool("Sprint");

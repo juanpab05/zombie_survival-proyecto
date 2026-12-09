@@ -9,6 +9,7 @@ public class MeleeAttack : MonoBehaviour, IAttackState
     private bool isTired;
     private bool isCrouching;
     private bool isJumping;
+    private int currentItem;
     private HealthSystem healthSystem;
     private Coroutine hitboxRoutine;
     private string attackName;
@@ -37,7 +38,7 @@ public class MeleeAttack : MonoBehaviour, IAttackState
         isTired = stamina<=10;
         isCrouching = anim.GetBool("Crouching");
         isJumping = anim.GetBool("Jump");
-       
+        currentItem = anim.GetInteger("CurrentItem");
 
         if (healthSystem != null && healthSystem.IsDead)
         {
@@ -57,8 +58,17 @@ public class MeleeAttack : MonoBehaviour, IAttackState
         {
             anim.SetTrigger("Attack");
             attackInProgress = true;
-            attackName = "punch";
-            hitboxRoutine = StartCoroutine(DisableMeleeHitboxAfterDelay(MeleeHitboxDelay, MeleeHitboxDuration));
+
+            switch (currentItem)
+            {
+                case 0:
+                    attackName = "punch";
+                    break;
+                case 1:
+                    attackName = "machete";
+                    break;
+            }
+            hitboxRoutine = StartCoroutine(DisableMeleeHitboxAfterDelay(MeleeHitboxDelay, MeleeHitboxDuration)); 
         }
     }
 

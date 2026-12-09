@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 2691742171881275728}
   - component: {fileID: 8939545154340670682}
   - component: {fileID: 3516179534579800928}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: spotLight
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -138,7 +138,7 @@ GameObject:
   - component: {fileID: 4829238066923605748}
   - component: {fileID: 810394532237774275}
   - component: {fileID: 7611142248475899746}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: pointLight
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -309,6 +309,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 381d30915165eeb45a0c5f23683e6ee6, type: 3}
       propertyPath: m_Name
       value: streetlight
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 381d30915165eeb45a0c5f23683e6ee6, type: 3}
+      propertyPath: m_Layer
+      value: 7
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

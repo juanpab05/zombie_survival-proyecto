@@ -1,14 +1,16 @@
 using UnityEngine;
+using System.Collections;
 
 public class ChangeWheel : MonoBehaviour, IInteractable
 {
     //[Header("Ítem para el inventario (Hotbar)")]
     //public ItemData itemData;
-
+    public GameObject animAudioLocation;
+    private AudioSource animAudioSource;
     private string interactMessage = "Press E to replace wheel";
     private string hintMessage = "You need a wheel to replace this one";
     private string requiredItem = "wheel";
-    private string animInteractionTrigger = "Pickup";
+    private string animInteractionTrigger = "ChangeWheel";
     private bool isItemInHand;
     private Transform objectInHand;
     private GameObject player;
@@ -17,6 +19,8 @@ public class ChangeWheel : MonoBehaviour, IInteractable
     private bool isFixed;
     public bool _isFixed => isFixed;
     private BoxCollider interactHitbox;
+    private Coroutine interactRoutine;
+    private float animDuration = 3.0f;
 
     public string getInteractText()
     {
@@ -39,11 +43,17 @@ public class ChangeWheel : MonoBehaviour, IInteractable
         return requiredItem;
     }
 
+    public float getAnimationDuration()
+    {
+        return animDuration;
+    }
+
     public void Start()
     {
         interactHitbox = GetComponent<BoxCollider>();
-        //player = GameObject.FindGameObjectWithTag("Player");
+        animAudioSource = animAudioLocation.GetComponent<AudioSource>();
         player = PlayerManager.instance.Player;
+
         if (player == null)
         {
             Debug.LogWarning("No se encontró ningún objeto con el tag Player.");
@@ -94,33 +104,33 @@ public class ChangeWheel : MonoBehaviour, IInteractable
             return;
         }*/
         
-        
-        // 2. Respaldo original (por si algún objeto en la escena no tiene ItemData asignado)
-        /*Transform[] children = player.GetComponentsInChildren<Transform>(true);
-        foreach (Transform child in children)
-        {
-            if (child.CompareTag(name))
-            {
-                if (child.gameObject.activeSelf)
-                {
-                    child.gameObject.SetActive(false);
-                    BrokenWheel.SetActive(false);
-                    GoodWheel.SetActive(true);
-                    Destroy(gameObject);
-                    isFixed = true;
-                    interactHitbox.enabled = false;
-                    return; 
-                }
-            }
-        }*/
         if (isItemInHand)
         {
-            objectInHand.gameObject.SetActive(false);
-            BrokenWheel.SetActive(false);
-            GoodWheel.SetActive(true);
-            isFixed = true;
+            
             interactHitbox.enabled = false; 
+            animAudioSource.Play(0);  
+            interactRoutine = StartCoroutine(waitForAnimation());  
         }
         return;     
+    }
+
+    private IEnumerator waitForAnimation()
+    {
+        yield return new WaitForSeconds(animDuration);
+        finishInteract();
+    }
+
+    private void finishInteract()
+    {
+        if (interactRoutine != null)
+        {
+            StopCoroutine(interactRoutine);
+            interactRoutine = null;
+        }
+        animAudioSource.Stop();
+        objectInHand.gameObject.SetActive(false);
+        GoodWheel.SetActive(true);
+        BrokenWheel.SetActive(false);    
+        isFixed = true;
     }
 }
