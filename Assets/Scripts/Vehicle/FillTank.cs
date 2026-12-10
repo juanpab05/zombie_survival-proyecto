@@ -19,6 +19,7 @@ public class FillTank : MonoBehaviour, IInteractable
     private BoxCollider interactHitbox;
     private Coroutine interactRoutine;
     private float animDuration = 4.0f;
+    private Animator anim;
 
     public string getInteractText()
     {  
@@ -47,9 +48,10 @@ public class FillTank : MonoBehaviour, IInteractable
 
     public void Start()
     {
+        player = PlayerManager.instance.Player;
         interactHitbox = GetComponent<BoxCollider>();
         animAudioSource = animAudioLocation.GetComponent<AudioSource>();
-        player = PlayerManager.instance.Player;
+        anim = player.GetComponent<Animator>();
         if (player == null)
         {
             Debug.LogWarning("No se encontró ningún objeto con el tag Player.");
@@ -83,25 +85,12 @@ public class FillTank : MonoBehaviour, IInteractable
 
     public void Interact(string tag)
     {
-        /*InventoryHotbar inventory = player.GetComponent<InventoryHotbar>();
-
-        // 1. Si el objeto tiene un ItemData asignado, intenta meterlo en la barra
-        if (inventory != null && itemData != null)
-        {
-            
-            
-            if (!inventory.AddItem(itemData))
-            {
-                Debug.Log("El inventario está lleno.");
-                return; // Si la barra está llena, no destruye el objeto del suelo
-            }
-
-            Destroy(gameObject);
-            return;
-        }*/
+        InventoryHotbar inventory = player.GetComponent<InventoryHotbar>();
         
         if (isItemInHand)
         {
+            inventory.RemoveItem();
+            anim.SetInteger("CurrentItem", 0); 
             interactHitbox.enabled = false; 
             animAudioSource.Play(0);
             interactRoutine = StartCoroutine(waitForAnimation());       

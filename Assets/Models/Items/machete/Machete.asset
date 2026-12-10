@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e3cee22895b514978b812ac8bc093f17, type: 3}
   m_Name: Machete
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
-  itemName: Machete
+  itemName: machete
   icon: {fileID: 21300000, guid: cddb61d27fd240029a56510c39f37ee5, type: 3}
   itemType: 1
   healAmount: 25

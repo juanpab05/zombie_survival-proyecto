@@ -22,13 +22,13 @@ public class InventoryHotbar : MonoBehaviour
 
     private void Start()
     {
+        anim = GetComponent<Animator>();
         if (healthSystem == null)
             healthSystem = GetComponent<HealthSystem>();
 
         UpdateHotbarUI();
         UpdateHandVisuals();
-        anim = GetComponent<Animator>();
-        //anim.SetInteger("Melee_w", 1);
+        
     }
 
     private void Update()
@@ -106,6 +106,26 @@ public class InventoryHotbar : MonoBehaviour
         return false;
     }
 
+    public void RemoveItem()
+    {
+        ItemData current = slots[selectedIndex];
+        if (current == null)
+        {
+            return;
+        }
+        slots[selectedIndex] = null;
+        UpdateHotbarUI();
+
+        /*for (int i = 0; i < weaponModels.Length; i++)
+                {
+                    if (weaponModels[i] != null && weaponModels[i].tag == current.itemName)
+                    {
+                       weaponModels[i].SetActive(false); 
+                    }
+                }*/
+        return;
+    }
+
     private void UpdateHandVisuals()
     {
         ItemData current = slots[selectedIndex];
@@ -114,14 +134,36 @@ public class InventoryHotbar : MonoBehaviour
         {
             if (weaponModels[i] != null)
                 weaponModels[i].SetActive(false);
+                
         }
-
+        if (current == null)
+        {
+            anim.SetInteger("CurrentItem", 0); 
+        }
         if (current != null && current.itemType == ItemType.Weapon)
         {
             if (current.weaponIndex >= 0 && current.weaponIndex < weaponModels.Length)
             {
-                if (weaponModels[current.weaponIndex] != null)
-                    weaponModels[current.weaponIndex].SetActive(true);
+                for (int i = 0; i < weaponModels.Length; i++)
+                {
+                    if (weaponModels[i] != null && weaponModels[i].tag == current.itemName)
+                    {
+                       weaponModels[i].SetActive(true); 
+                    }    
+                    if(current.itemName == "wrench")
+                        {
+                            anim.SetInteger("CurrentItem", 0); 
+                        }
+                    if(current.itemName == "machete")
+                        {
+                           anim.SetInteger("CurrentItem", 1); 
+                        }
+                    if(current.itemName == "gascan" || current.itemName == "wheel")
+                        {
+                            anim.SetInteger("CurrentItem", 2);
+                        }
+                      
+                }     
             }
         }
     }
