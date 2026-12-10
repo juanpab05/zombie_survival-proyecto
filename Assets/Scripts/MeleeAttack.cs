@@ -54,7 +54,7 @@ public class MeleeAttack : MonoBehaviour, IAttackState
             hitboxRoutine = StartCoroutine(DisableMeleeHitboxAfterDelay(KickHitboxDelay, KickHitboxDuration));
         }
 
-        if (Input.GetKeyDown(KeyCode.Mouse0) && !attackInProgress && !kickInProgress && !isTired && !isJumping)
+        if (currentItem!=2 && Input.GetKeyDown(KeyCode.Mouse0) && !attackInProgress && !kickInProgress && !isTired && !isJumping)
         {
             anim.SetTrigger("Attack");
             attackInProgress = true;

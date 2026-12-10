@@ -214,13 +214,22 @@ namespace StarterAssets
                 _input.JumpInput(false);
                 _input.SprintInput(false);
             }
+            
+            if(_animator.GetInteger("CurrentItem") == 2)
+            {
+                _input.JumpInput(false);
+            }
 
             if (_isAttacking)
             {
                 _input.MoveInput(Vector2.zero);
             }
 
-            Crouch();
+            if(_animator.GetInteger("CurrentItem") != 2)
+            {
+                Crouch();
+            }
+            
             SignalAnimatorSprint();
             JumpAndGravity();
             GroundedCheck();
