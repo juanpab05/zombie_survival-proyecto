@@ -8,6 +8,17 @@ using UnityEngine.InputSystem;
 
 namespace StarterAssets
 {
+    public interface IPickupState
+    {
+        bool IsPickingUp { get; }
+    }
+
+    public interface IAttackState
+    {
+        bool _isAttacking { get; }
+        bool _isKicking { get; }
+    }
+
     [RequireComponent(typeof(CharacterController))]
 #if ENABLE_INPUT_SYSTEM
     [RequireComponent(typeof(PlayerInput))]
@@ -18,8 +29,15 @@ namespace StarterAssets
         [Tooltip("Move speed of the character in m/s")]
         public float MoveSpeed = 2.0f;
 
+        [Tooltip("Move speed of the character while crouching in m/s")]
+        public float CrouchSpeed = 1.25f;
+
         [Tooltip("Sprint speed of the character in m/s")]
         public float SprintSpeed = 5.335f;
+
+        public float stamina;
+
+        public bool isTired;
 
         [Tooltip("How fast the character turns to face movement direction")]
         [Range(0.0f, 0.3f)]
@@ -82,6 +100,17 @@ namespace StarterAssets
         // player
         private float _speed;
         private float _animationBlend;
+        private bool _isSprinting;
+        private bool _isCrouching;
+        private bool _isAttacking;
+        private IAttackState _attackState;
+
+
+        private bool _isDead;
+        
+        public bool IsCrouching => _isCrouching;
+        public bool IsAttacking => _isAttacking;
+        
         private float _targetRotation = 0.0f;
         private float _rotationVelocity;
         private float _verticalVelocity;
@@ -95,8 +124,11 @@ namespace StarterAssets
         private int _animIDSpeed;
         private int _animIDGrounded;
         private int _animIDJump;
+        private int _animIDSprint;
         private int _animIDFreeFall;
         private int _animIDMotionSpeed;
+        private int _animIDCrouching;
+
 
 #if ENABLE_INPUT_SYSTEM
         private PlayerInput _playerInput;
@@ -104,6 +136,7 @@ namespace StarterAssets
         private Animator _animator;
         private CharacterController _controller;
         private StarterAssetsInputs _input;
+        private IPickupState _pickupState;
         private GameObject _mainCamera;
 
         private const float _threshold = 0.01f;
@@ -122,6 +155,7 @@ namespace StarterAssets
             }
         }
 
+        
 
         private void Awake()
         {
@@ -139,6 +173,8 @@ namespace StarterAssets
             _hasAnimator = TryGetComponent(out _animator);
             _controller = GetComponent<CharacterController>();
             _input = GetComponent<StarterAssetsInputs>();
+            _pickupState = GetComponent<IPickupState>();
+            _attackState = GetComponent<IAttackState>();
 #if ENABLE_INPUT_SYSTEM
             _playerInput = GetComponent<PlayerInput>();
 #else
@@ -155,14 +191,84 @@ namespace StarterAssets
         private void Update()
         {
             _hasAnimator = TryGetComponent(out _animator);
+            _isAttacking = (_attackState != null && _attackState._isAttacking) || _attackState._isKicking;
 
+            stamina = _animator.GetFloat("Stamina");
+            isTired = stamina<=10;
+
+            if (_isDead)
+            {
+                _input.MoveInput(Vector2.zero);
+                _input.LookInput(Vector2.zero);
+                _input.JumpInput(false);
+                _input.SprintInput(false);
+
+#if ENABLE_INPUT_SYSTEM
+                _playerInput.DeactivateInput();
+#endif
+                return;
+            }
+
+            if (isTired)
+            {
+                _input.JumpInput(false);
+                _input.SprintInput(false);
+            }
+            
+            if(_animator.GetInteger("CurrentItem") == 2)
+            {
+                _input.JumpInput(false);
+            }
+
+            if (_isAttacking)
+            {
+                _input.MoveInput(Vector2.zero);
+            }
+
+            if(_animator.GetInteger("CurrentItem") != 2)
+            {
+                Crouch();
+            }
+            
+            SignalAnimatorSprint();
             JumpAndGravity();
             GroundedCheck();
             Move();
         }
 
+        public void SetDead(bool isDead)
+        {
+            _isDead = isDead;
+
+            if (_isDead)
+            {
+                if (_input != null)
+                {
+                    _input.MoveInput(Vector2.zero);
+                    _input.LookInput(Vector2.zero);
+                    _input.JumpInput(false);
+                    _input.SprintInput(false);
+                    _input.crouch = false;
+                }
+            }
+            else
+            {
+#if ENABLE_INPUT_SYSTEM
+                if (_playerInput != null)
+                {
+                    _playerInput.ActivateInput();
+                }
+#endif
+            }
+        }
+
         private void LateUpdate()
         {
+            if (_isDead)
+            {
+                return;
+            }
+
             CameraRotation();
         }
 
@@ -171,8 +277,10 @@ namespace StarterAssets
             _animIDSpeed = Animator.StringToHash("Speed");
             _animIDGrounded = Animator.StringToHash("Grounded");
             _animIDJump = Animator.StringToHash("Jump");
+            _animIDSprint = Animator.StringToHash("Sprint");
             _animIDFreeFall = Animator.StringToHash("FreeFall");
             _animIDMotionSpeed = Animator.StringToHash("MotionSpeed");
+            _animIDCrouching = Animator.StringToHash("Crouching");
         }
 
         private void GroundedCheck()
@@ -213,23 +321,48 @@ namespace StarterAssets
 
         private void Move()
         {
+            
+            bool isPickingUp = _pickupState != null && _pickupState.IsPickingUp;
+            
+
             // set target speed based on move speed, sprint speed and if sprint is pressed
-            float targetSpeed = _input.sprint ? SprintSpeed : MoveSpeed;
+            //float targetSpeed = _input.sprint ? SprintSpeed : MoveSpeed;
+            float targetSpeed = _isDead || isPickingUp || _isAttacking ? 0 : (_isCrouching ? CrouchSpeed : (_input.sprint ? SprintSpeed : MoveSpeed));
 
             // a simplistic acceleration and deceleration designed to be easy to remove, replace, or iterate upon
 
             // note: Vector2's == operator uses approximation so is not floating point error prone, and is cheaper than magnitude
             // if there is no input, set the target speed to 0
-            if (_input.move == Vector2.zero) targetSpeed = 0.0f;
+            if (_input.move == Vector2.zero || isPickingUp) targetSpeed = 0.0f;
+            else if (_input.move.y < 0.0f) targetSpeed *= 0.75f;
 
             // a reference to the players current horizontal velocity
             float currentHorizontalSpeed = new Vector3(_controller.velocity.x, 0.0f, _controller.velocity.z).magnitude;
 
+            float currentSideSpeed = Vector3.Dot(
+                new Vector3(_controller.velocity.x, 0.0f, _controller.velocity.z), transform.right);
+            float currentForwardSpeed = Vector3.Dot(
+                new Vector3(_controller.velocity.x, 0.0f, _controller.velocity.z), transform.forward);
+            float blendSpeed = _isCrouching
+                ? CrouchSpeed
+                : (_input.sprint ? SprintSpeed : MoveSpeed);
+            if (_input.move.y < 0.0f) blendSpeed *= 0.75f;
+            float horizontalBlendInput = blendSpeed > _threshold
+                ? Mathf.Clamp(currentSideSpeed / blendSpeed, -1.0f, 1.0f)
+                : 0.0f;
+            float verticalBlendInput = blendSpeed > _threshold
+                ? Mathf.Clamp(currentForwardSpeed / blendSpeed, -1.0f, 1.0f)
+                : 0.0f;
+
             float speedOffset = 0.1f;
-            float inputMagnitude = _input.analogMovement ? _input.move.magnitude : 1f;
+            float inputMagnitude = isPickingUp ? 0f : (_input.analogMovement ? _input.move.magnitude : 1f);
 
             // accelerate or decelerate to target speed
-            if (currentHorizontalSpeed < targetSpeed - speedOffset ||
+            if (isPickingUp)
+            {
+                _speed = 0.0f;
+            }
+            else if (currentHorizontalSpeed < targetSpeed - speedOffset ||
                 currentHorizontalSpeed > targetSpeed + speedOffset)
             {
                 // creates curved result rather than a linear one giving a more organic speed change
@@ -245,27 +378,28 @@ namespace StarterAssets
                 _speed = targetSpeed;
             }
 
-            _animationBlend = Mathf.Lerp(_animationBlend, targetSpeed, Time.deltaTime * SpeedChangeRate);
+            _animationBlend = isPickingUp
+                ? 0.0f
+                : Mathf.Lerp(_animationBlend, targetSpeed, Time.deltaTime * SpeedChangeRate);
             if (_animationBlend < 0.01f) _animationBlend = 0f;
 
             // normalise input direction
             Vector3 inputDirection = new Vector3(_input.move.x, 0.0f, _input.move.y).normalized;
+            float cameraYaw = _mainCamera.transform.eulerAngles.y;
 
             // note: Vector2's != operator uses approximation so is not floating point error prone, and is cheaper than magnitude
-            // if there is a move input rotate player when the player is moving
-            if (_input.move != Vector2.zero)
+            // face the camera direction while moving, independent of the movement direction
+            if (_input.move != Vector2.zero && !isPickingUp)
             {
-                _targetRotation = Mathf.Atan2(inputDirection.x, inputDirection.z) * Mathf.Rad2Deg +
-                                  _mainCamera.transform.eulerAngles.y;
+                _targetRotation = cameraYaw;
                 float rotation = Mathf.SmoothDampAngle(transform.eulerAngles.y, _targetRotation, ref _rotationVelocity,
                     RotationSmoothTime);
 
-                // rotate to face input direction relative to camera position
                 transform.rotation = Quaternion.Euler(0.0f, rotation, 0.0f);
             }
 
 
-            Vector3 targetDirection = Quaternion.Euler(0.0f, _targetRotation, 0.0f) * Vector3.forward;
+            Vector3 targetDirection = Quaternion.Euler(0.0f, cameraYaw, 0.0f) * inputDirection;
 
             // move the player
             _controller.Move(targetDirection.normalized * (_speed * Time.deltaTime) +
@@ -275,12 +409,52 @@ namespace StarterAssets
             if (_hasAnimator)
             {
                 _animator.SetFloat(_animIDSpeed, _animationBlend);
+                _animator.SetFloat("hzinput", horizontalBlendInput, 0.1f, Time.deltaTime);
+                _animator.SetFloat("vinput", verticalBlendInput, 0.1f, Time.deltaTime);
+
                 _animator.SetFloat(_animIDMotionSpeed, inputMagnitude);
             }
         }
 
+        private void SignalAnimatorSprint()
+        {
+            //Running
+            if (_input.sprint && !_isCrouching)
+            {
+                _isSprinting = true;
+            }
+            else
+            {
+                _isSprinting = false;
+            }
+            if (_hasAnimator)
+            {
+                _animator.SetBool(_animIDSprint, _isSprinting);
+            }
+        }
+
+        private void Crouch()
+        {
+            if (Keyboard.current.leftCtrlKey.wasPressedThisFrame)
+                {
+                    _isCrouching = !_isCrouching;
+                }
+
+            if (_hasAnimator)
+            {
+                _animator.SetBool(_animIDCrouching, _isCrouching);
+            }
+        }
+
+
+
         private void JumpAndGravity()
         {
+            if (_isCrouching)
+            {
+                _input.JumpInput(false);
+            }
+
             if (Grounded)
             {
                 // reset the fall timeout timer
@@ -300,7 +474,7 @@ namespace StarterAssets
                 }
 
                 // Jump
-                if (_input.jump && _jumpTimeoutDelta <= 0.0f)
+                if (_input.jump && !_isCrouching && _jumpTimeoutDelta <= 0.0f)
                 {
                     // the square root of H * -2 * G = how much velocity needed to reach desired height
                     _verticalVelocity = Mathf.Sqrt(JumpHeight * -2f * Gravity);
@@ -311,6 +485,8 @@ namespace StarterAssets
                         _animator.SetBool(_animIDJump, true);
                     }
                 }
+
+                
 
                 // jump timeout
                 if (_jumpTimeoutDelta >= 0.0f)
