@@ -1820,7 +1820,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e3c800cb389f4b11d9e63ee48f4a55e6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MainMenuController
-  gameSceneName: mainScene_jesus
+  gameSceneName: mainScene
   mainPanel: {fileID: 133821738}
   settingsPanel: {fileID: 1892809122}
   controlsPanel: {fileID: 1452905726}
