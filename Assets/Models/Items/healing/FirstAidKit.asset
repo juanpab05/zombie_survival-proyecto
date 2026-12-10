@@ -14,6 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemName: Botiquin
   icon: {fileID: 21300000, guid: 83126c673029f8173a5acd5065e9e9a6, type: 3}
-  itemType: 0
+  itemType: 1
   healAmount: 60
-  weaponIndex: 0
+  weaponIndex: -1

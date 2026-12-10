@@ -2,8 +2,10 @@ using UnityEngine;
 
 public enum ItemType
 {
-    Consumable, // Curaciones
-    Weapon      // Armas
+    Weapon,      // 1 = Machete
+    Consumable,  // 2 = Curación
+    CarPart,     // 3 = Piezas para arreglar el carro
+    Misc         // 3 = Otros
 }
 
 [CreateAssetMenu(fileName = "NuevoItem", menuName = "Inventario/Item")]

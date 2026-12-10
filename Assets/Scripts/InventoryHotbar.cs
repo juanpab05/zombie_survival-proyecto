@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.InputSystem;
@@ -17,18 +18,25 @@ public class InventoryHotbar : MonoBehaviour
     [Header("Referencias del Jugador y Armas")]
     public HealthSystem healthSystem;
     public GameObject[] weaponModels;
+    public float healModelDuration = 2f;
+    public ParticleSystem healTornadoEffect;
+
+    [Header("Parámetro del Animator")]
+    public string weaponAnimatorParam = "weapon";
 
     private Animator anim;
+    private Coroutine healVisualCoroutine;
 
     private void Start()
     {
         if (healthSystem == null)
             healthSystem = GetComponent<HealthSystem>();
 
+        anim = GetComponentInChildren<Animator>();
+
         UpdateHotbarUI();
         UpdateHandVisuals();
-        anim = GetComponent<Animator>();
-        //anim.SetInteger("Melee_w", 1);
+        UpdateAnimatorWeaponState();
     }
 
     private void Update()
@@ -41,20 +49,12 @@ public class InventoryHotbar : MonoBehaviour
     {
         if (Keyboard.current == null) return;
 
+        // Los números 1 al 5 seleccionan cada posición del menú
         if (Keyboard.current.digit1Key.wasPressedThisFrame) SelectSlot(0);
         if (Keyboard.current.digit2Key.wasPressedThisFrame) SelectSlot(1);
         if (Keyboard.current.digit3Key.wasPressedThisFrame) SelectSlot(2);
         if (Keyboard.current.digit4Key.wasPressedThisFrame) SelectSlot(3);
         if (Keyboard.current.digit5Key.wasPressedThisFrame) SelectSlot(4);
-
-        if (Mouse.current != null)
-        {
-            float scroll = Mouse.current.scroll.ReadValue().y;
-            if (scroll > 0f)
-                SelectSlot((selectedIndex - 1 + slots.Length) % slots.Length);
-            else if (scroll < 0f)
-                SelectSlot((selectedIndex + 1) % slots.Length);
-        }
     }
 
     public void SelectSlot(int index)
@@ -63,14 +63,15 @@ public class InventoryHotbar : MonoBehaviour
         selectedIndex = index;
         UpdateHotbarUI();
         UpdateHandVisuals();
+        UpdateAnimatorWeaponState();
     }
 
     private void HandleUseItemInput()
     {
-        bool usePressed = (Mouse.current != null && Mouse.current.rightButton.wasPressedThisFrame)
-                       || (Keyboard.current != null && Keyboard.current.hKey.wasPressedThisFrame);
+        if (Keyboard.current == null) return;
 
-        if (usePressed)
+        // La tecla H consume la curación seleccionada
+        if (Keyboard.current.hKey.wasPressedThisFrame)
         {
             ItemData current = slots[selectedIndex];
             if (current != null && current.itemType == ItemType.Consumable)
@@ -84,11 +85,42 @@ public class InventoryHotbar : MonoBehaviour
     {
         if (healthSystem == null || healthSystem.IsDead) return;
 
+        if (anim != null)
+            anim.SetTrigger("Heal");
+
+        if (healTornadoEffect != null)
+            healTornadoEffect.Play();
+
         healthSystem.Heal(item.healAmount);
+
+        if (item.weaponIndex >= 0 && item.weaponIndex < weaponModels.Length && weaponModels[item.weaponIndex] != null)
+        {
+            if (healVisualCoroutine != null)
+                StopCoroutine(healVisualCoroutine);
+
+            healVisualCoroutine = StartCoroutine(ShowHealItemTemporarily(item.weaponIndex));
+        }
 
         slots[selectedIndex] = null;
         UpdateHotbarUI();
         UpdateHandVisuals();
+        UpdateAnimatorWeaponState();
+    }
+
+    private IEnumerator ShowHealItemTemporarily(int modelIndex)
+    {
+        for (int i = 0; i < weaponModels.Length; i++)
+        {
+            if (weaponModels[i] != null)
+                weaponModels[i].SetActive(false);
+        }
+
+        weaponModels[modelIndex].SetActive(true);
+        yield return new WaitForSeconds(healModelDuration);
+        weaponModels[modelIndex].SetActive(false);
+
+        UpdateHandVisuals();
+        healVisualCoroutine = null;
     }
 
     public bool AddItem(ItemData newItem)
@@ -100,10 +132,39 @@ public class InventoryHotbar : MonoBehaviour
                 slots[i] = newItem;
                 UpdateHotbarUI();
                 UpdateHandVisuals();
+                UpdateAnimatorWeaponState();
                 return true;
             }
         }
         return false;
+    }
+
+    // 0 = Desarmado, 1 = Machete, 2 = Curación, 3 = Piezas del carro / Otros
+    public void UpdateAnimatorWeaponState()
+    {
+        if (anim == null || string.IsNullOrEmpty(weaponAnimatorParam)) return;
+
+        ItemData current = slots[selectedIndex];
+        int weaponState = 0;
+
+        if (current != null)
+        {
+            switch (current.itemType)
+            {
+                case ItemType.Weapon:
+                    weaponState = 1;
+                    break;
+                case ItemType.Consumable:
+                    weaponState = 2;
+                    break;
+                case ItemType.CarPart:
+                case ItemType.Misc:
+                    weaponState = 3;
+                    break;
+            }
+        }
+
+        anim.SetInteger(weaponAnimatorParam, weaponState);
     }
 
     private void UpdateHandVisuals()
@@ -116,7 +177,7 @@ public class InventoryHotbar : MonoBehaviour
                 weaponModels[i].SetActive(false);
         }
 
-        if (current != null && current.itemType == ItemType.Weapon)
+        if (current != null && (current.itemType == ItemType.Weapon || current.itemType == ItemType.CarPart || current.itemType == ItemType.Misc))
         {
             if (current.weaponIndex >= 0 && current.weaponIndex < weaponModels.Length)
             {

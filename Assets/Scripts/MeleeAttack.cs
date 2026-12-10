@@ -23,21 +23,18 @@ public class MeleeAttack : MonoBehaviour, IAttackState
     private const float KickHitboxDuration = 0.5f;
     private const float KickHitboxDelay = 0.2f;
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         anim = GetComponent<Animator>();
         healthSystem = GetComponent<HealthSystem>();
     }
 
-    // Update is called once per frame
     void Update()
     {
         stamina = anim.GetFloat("Stamina");
-        isTired = stamina<=10;
+        isTired = stamina <= 10;
         isCrouching = anim.GetBool("Crouching");
         isJumping = anim.GetBool("Jump");
-       
 
         if (healthSystem != null && healthSystem.IsDead)
         {
@@ -47,13 +44,16 @@ public class MeleeAttack : MonoBehaviour, IAttackState
         if (Input.GetKeyDown(KeyCode.Q) && !attackInProgress && !kickInProgress && !isTired && !isCrouching && !isJumping)
         {
             anim.SetTrigger("Kick");
-            //kickHitbox.enabled = true;    
             kickInProgress = true;
             attackName = "kick";
             hitboxRoutine = StartCoroutine(DisableMeleeHitboxAfterDelay(KickHitboxDelay, KickHitboxDuration));
         }
 
-        if (Input.GetKeyDown(KeyCode.Mouse0) && !attackInProgress && !kickInProgress && !isTired && !isJumping)
+        // Solo ataca con clic izquierdo si está desarmado (0) o con machete (1)
+        int currentWeapon = anim.GetInteger("weapon");
+        bool canAttackWithLeftClick = (currentWeapon == 0 || currentWeapon == 1);
+
+        if (canAttackWithLeftClick && Input.GetKeyDown(KeyCode.Mouse0) && !attackInProgress && !kickInProgress && !isTired && !isJumping)
         {
             anim.SetTrigger("Attack");
             attackInProgress = true;
